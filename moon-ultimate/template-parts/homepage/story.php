@@ -8,15 +8,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$moon_benefits = array();
-
-for ( $i = 1; $i <= 4; $i++ ) {
-	$moon_benefits[] = array(
-		'icon'  => moon_opt( 'benefit' . $i . '_icon' ),
-		'title' => moon_opt( 'benefit' . $i . '_title' ),
-		'desc'  => moon_opt( 'benefit' . $i . '_desc' ),
-	);
-}
+$moon_benefits = moon_rows( 'benefits_items', moon_default_benefits() );
 ?>
 <section id="story" class="moon-story">
 	<div class="moon-story__grid">
@@ -53,9 +45,9 @@ for ( $i = 1; $i <= 4; $i++ ) {
 	<div class="moon-benefits">
 		<?php foreach ( $moon_benefits as $index => $benefit ) : ?>
 			<div class="moon-benefits__item moon-reveal" style="transition-delay:<?php echo esc_attr( $index * 0.08 ); ?>s">
-				<span class="moon-benefits__icon"><?php moon_the_icon( $benefit['icon'], 26 ); ?></span>
-				<h3 class="moon-benefits__title"><?php echo esc_html( $benefit['title'] ); ?></h3>
-				<p class="moon-benefits__desc"><?php echo esc_html( $benefit['desc'] ); ?></p>
+				<span class="moon-benefits__icon"><?php moon_the_icon( isset( $benefit['icon'] ) ? $benefit['icon'] : 'gem', 26 ); ?></span>
+				<h3 class="moon-benefits__title"><?php echo esc_html( isset( $benefit['title'] ) ? $benefit['title'] : '' ); ?></h3>
+				<p class="moon-benefits__desc"><?php echo esc_html( isset( $benefit['desc'] ) ? $benefit['desc'] : '' ); ?></p>
 			</div>
 		<?php endforeach; ?>
 	</div>

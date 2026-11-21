@@ -156,6 +156,90 @@
   color: #b32d2e;
 }
 
+/* Repeater: repeatable content rows (add, edit, remove) */
+.moon-repeater {
+  display: grid;
+  gap: 10px;
+}
+
+.moon-repeater__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.moon-repeater__row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #dcdcde;
+  border-radius: 8px;
+  background: #fbfbfc;
+}
+
+.moon-repeater__row:hover {
+  border-color: #8c8f94;
+}
+
+.moon-repeater__row .moon-builder__grip {
+  padding-top: 24px;
+  cursor: grab;
+}
+
+.moon-repeater__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 14px;
+  align-items: start;
+}
+
+.moon-repeater__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.moon-repeater__field--textarea,
+.moon-repeater__field--media {
+  grid-column: 1 / -1;
+}
+
+.moon-repeater__label {
+  color: #50575e;
+  font-size: 12px;
+}
+
+.moon-repeater__field input[type="text"],
+.moon-repeater__field select,
+.moon-repeater__field textarea {
+  width: 100%;
+  border-radius: 6px;
+}
+
+.moon-repeater__field textarea {
+  min-height: 60px;
+  line-height: 1.8;
+}
+
+.moon-repeater__field .moon-media__preview img {
+  width: 72px;
+}
+
+.moon-repeater__remove {
+  padding-top: 20px;
+  color: #b32d2e;
+}
+
+.moon-repeater__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
 /* Save row */
 .moon-admin__save {
   position: sticky;

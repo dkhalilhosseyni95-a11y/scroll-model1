@@ -364,6 +364,8 @@ class Moon_Admin {
 						<input type="text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text moon-ltr" dir="ltr" data-moon-media-url<?php echo $form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 						<button type="button" class="button" data-moon-media-select><?php esc_html_e( 'انتخاب فایل', 'moon-theme' ); ?></button>
 					</div>
+				<?php elseif ( 'repeater' === $type ) : ?>
+					<?php self::repeater_control( $field, self::repeater_rows( $value ), $name ); ?>
 				<?php elseif ( 'number' === $type ) : ?>
 					<input type="number" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>" min="<?php echo esc_attr( (string) ( isset( $field['min'] ) ? $field['min'] : 0 ) ); ?>" max="<?php echo esc_attr( (string) ( isset( $field['max'] ) ? $field['max'] : 999999999 ) ); ?>" class="small-text"<?php echo $form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 				<?php elseif ( 'url' === $type ) : ?>
@@ -376,6 +378,134 @@ class Moon_Admin {
 					<p class="moon-field__desc"><?php echo esc_html( $desc ); ?></p>
 				<?php endif; ?>
 			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Rows stored for a repeatable field.
+	 *
+	 * @param mixed $value Stored value.
+	 * @return array
+	 */
+	public static function repeater_rows( $value ) {
+		if ( is_string( $value ) ) {
+			$decoded = json_decode( $value, true );
+			$value   = is_array( $decoded ) ? $decoded : array();
+		}
+
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+
+		return array_values( array_filter( $value, 'is_array' ) );
+	}
+
+	/**
+	 * Repeatable field: a list of rows the owner can add, edit and remove.
+	 *
+	 * @param array  $field Field definition.
+	 * @param array  $rows  Current rows.
+	 * @param string $name  Input name prefix.
+	 */
+	public static function repeater_control( $field, $rows, $name ) {
+		?>
+		<div class="moon-repeater" data-moon-repeater>
+			<?php // Marker so an empty list is saved as empty instead of keeping the old rows. ?>
+			<input type="hidden" name="<?php echo esc_attr( $name ); ?>[__marker]" value="1" form="moon-options-form">
+
+			<div class="moon-repeater__rows" data-moon-repeater-rows>
+				<?php foreach ( $rows as $index => $row ) : ?>
+					<?php self::repeater_row( $field, $row, $name . '[' . $index . ']' ); ?>
+				<?php endforeach; ?>
+			</div>
+
+			<template data-moon-repeater-template>
+				<?php self::repeater_row( $field, array(), $name . '[__i__]' ); ?>
+			</template>
+
+			<p class="moon-repeater__actions">
+				<button type="button" class="button" data-moon-repeater-add><?php esc_html_e( 'افزودن مورد', 'moon-theme' ); ?></button>
+				<?php if ( ! empty( $field['max'] ) ) : ?>
+					<span class="moon-field__desc"><?php echo esc_html( sprintf( __( 'حداکثر %s مورد.', 'moon-theme' ), number_format_i18n( (int) $field['max'] ) ) ); ?></span>
+				<?php endif; ?>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * One repeater row.
+	 *
+	 * @param array  $field Field definition.
+	 * @param array  $row   Row values.
+	 * @param string $name  Input name prefix.
+	 */
+	private static function repeater_row( $field, $row, $name ) {
+		?>
+		<div class="moon-repeater__row" data-moon-repeater-row>
+			<span class="moon-builder__grip" aria-hidden="true">☰</span>
+
+			<div class="moon-repeater__fields">
+				<?php foreach ( (array) $field['fields'] as $sub ) : ?>
+					<?php
+					$sub_name  = $name . '[' . $sub['key'] . ']';
+					$sub_value = isset( $row[ $sub['key'] ] ) ? $row[ $sub['key'] ] : ( isset( $sub['default'] ) ? $sub['default'] : '' );
+
+					if ( 'hidden' === $sub['type'] ) {
+						?>
+						<input type="hidden" name="<?php echo esc_attr( $sub_name ); ?>" value="<?php echo esc_attr( (string) $sub_value ); ?>" form="moon-options-form">
+						<?php
+						continue;
+					}
+
+					self::repeater_input( $sub, $sub_value, $sub_name );
+					?>
+				<?php endforeach; ?>
+			</div>
+
+			<button type="button" class="button-link button-link-delete moon-repeater__remove" data-moon-repeater-remove aria-label="<?php esc_attr_e( 'حذف این مورد', 'moon-theme' ); ?>">✕</button>
+		</div>
+		<?php
+	}
+
+	/**
+	 * One control inside a repeater row.
+	 *
+	 * @param array  $sub   Sub-field definition.
+	 * @param mixed  $value Current value.
+	 * @param string $name  Input name.
+	 */
+	private static function repeater_input( $sub, $value, $name ) {
+		$type = isset( $sub['type'] ) ? $sub['type'] : 'text';
+		$id   = 'moon_rep_' . md5( $name );
+		$form = ' form="moon-options-form"';
+		?>
+		<div class="moon-repeater__field moon-repeater__field--<?php echo esc_attr( $type ); ?>">
+			<label class="moon-repeater__label" for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( isset( $sub['label'] ) ? $sub['label'] : '' ); ?></label>
+
+			<?php if ( 'textarea' === $type ) : ?>
+				<textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="2"<?php echo $form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_textarea( (string) $value ); ?></textarea>
+			<?php elseif ( 'select' === $type ) : ?>
+				<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>"<?php echo $form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+					<?php foreach ( (array) $sub['options'] as $option_value => $option_label ) : ?>
+						<option value="<?php echo esc_attr( (string) $option_value ); ?>" <?php selected( (string) $value, (string) $option_value ); ?>><?php echo esc_html( $option_label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			<?php elseif ( 'media' === $type ) : ?>
+				<div class="moon-media" data-moon-media>
+					<input type="hidden" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) (int) $value ); ?>" data-moon-media-input<?php echo $form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+					<div class="moon-media__preview">
+						<?php if ( (int) $value ) : ?>
+							<?php echo wp_get_attachment_image( (int) $value, 'thumbnail' ); ?>
+						<?php endif; ?>
+					</div>
+					<button type="button" class="button" data-moon-media-select><?php esc_html_e( 'انتخاب تصویر', 'moon-theme' ); ?></button>
+					<button type="button" class="button-link" data-moon-media-remove <?php echo (int) $value ? '' : 'hidden'; ?>><?php esc_html_e( 'حذف', 'moon-theme' ); ?></button>
+				</div>
+			<?php else : ?>
+				<input type="text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text"<?php echo ! empty( $sub['ltr'] ) ? ' dir="ltr"' : ''; ?><?php echo $form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

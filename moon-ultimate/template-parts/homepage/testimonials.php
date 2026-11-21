@@ -10,17 +10,15 @@ defined( 'ABSPATH' ) || exit;
 
 $moon_quotes = array();
 
-for ( $i = 1; $i <= 3; $i++ ) {
-	$quote = moon_opt( 'quote' . $i . '_text' );
-
-	if ( ! $quote ) {
+foreach ( moon_rows( 'quotes_items', moon_default_quotes() ) as $quote ) {
+	if ( empty( $quote['text'] ) ) {
 		continue;
 	}
 
 	$moon_quotes[] = array(
-		'text' => $quote,
-		'name' => moon_opt( 'quote' . $i . '_name' ),
-		'city' => moon_opt( 'quote' . $i . '_city' ),
+		'text' => $quote['text'],
+		'name' => isset( $quote['name'] ) ? $quote['name'] : '',
+		'city' => isset( $quote['city'] ) ? $quote['city'] : '',
 	);
 }
 

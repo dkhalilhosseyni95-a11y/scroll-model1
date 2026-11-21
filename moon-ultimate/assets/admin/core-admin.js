@@ -36,51 +36,101 @@
     }
 
     /* Media pickers ------------------------------------------------------- */
-    $('[data-moon-media]').each(function () {
-      var $wrap = $(this);
-      var isFile = $wrap.data('type') === 'file';
-      var $input = isFile ? $wrap.find('[data-moon-media-url]') : $wrap.find('[data-moon-media-input]');
-      var $preview = $wrap.find('.moon-media__preview');
-      var $remove = $wrap.find('[data-moon-media-remove]');
-      var frame = null;
+    function initMedia($scope) {
+      $scope.find('[data-moon-media]').each(function () {
+        var $wrap = $(this);
 
-      $wrap.on('click', '[data-moon-media-select]', function (event) {
-        event.preventDefault();
-
-        if (frame) {
-          frame.open();
+        if ($wrap.data('moonMediaReady')) {
           return;
         }
 
-        frame = window.wp.media({
-          title: isFile ? 'انتخاب فایل' : 'انتخاب تصویر',
-          button: { text: 'استفاده از این فایل' },
-          multiple: false
-        });
+        $wrap.data('moonMediaReady', true);
 
-        frame.on('select', function () {
-          var attachment = frame.state().get('selection').first().toJSON();
+        var isFile = $wrap.data('type') === 'file';
+        var $input = isFile ? $wrap.find('[data-moon-media-url]') : $wrap.find('[data-moon-media-input]');
+        var $preview = $wrap.find('.moon-media__preview');
+        var $remove = $wrap.find('[data-moon-media-remove]');
+        var frame = null;
 
-          if (isFile) {
-            $input.val(attachment.url).trigger('change');
+        $wrap.on('click', '[data-moon-media-select]', function (event) {
+          event.preventDefault();
+
+          if (frame) {
+            frame.open();
             return;
           }
 
-          var url = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
+          frame = window.wp.media({
+            title: isFile ? 'انتخاب فایل' : 'انتخاب تصویر',
+            button: { text: 'استفاده از این فایل' },
+            multiple: false
+          });
 
-          $input.val(attachment.id).trigger('change');
-          $preview.html($('<img>').attr({ src: url, alt: '' }));
-          $remove.prop('hidden', false);
+          frame.on('select', function () {
+            var attachment = frame.state().get('selection').first().toJSON();
+
+            if (isFile) {
+              $input.val(attachment.url).trigger('change');
+              return;
+            }
+
+            var url = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
+
+            $input.val(attachment.id).trigger('change');
+            $preview.html($('<img>').attr({ src: url, alt: '' }));
+            $remove.prop('hidden', false);
+          });
+
+          frame.open();
         });
 
-        frame.open();
+        $remove.on('click', function (event) {
+          event.preventDefault();
+          $input.val('0').trigger('change');
+          $preview.empty();
+          $remove.prop('hidden', true);
+        });
+      });
+    }
+
+    initMedia($(document));
+
+    /* Repeaters ----------------------------------------------------------- */
+    var repeaterSeq = 0;
+
+    $('[data-moon-repeater]').each(function () {
+      var $repeater = $(this);
+      var $rows = $repeater.find('[data-moon-repeater-rows]');
+
+      if ($.fn.sortable) {
+        $rows.sortable({ items: '[data-moon-repeater-row]', handle: '.moon-builder__grip', axis: 'y' });
+      }
+
+      $repeater.on('click', '[data-moon-repeater-add]', function (event) {
+        event.preventDefault();
+
+        var template = $repeater.find('[data-moon-repeater-template]').html();
+
+        if (!template) {
+          return;
+        }
+
+        repeaterSeq += 1;
+
+        var $row = $(template.replace(/__i__/g, 'new' + Date.now() + repeaterSeq));
+
+        $rows.append($row);
+        initMedia($row);
       });
 
-      $remove.on('click', function (event) {
+      $repeater.on('click', '[data-moon-repeater-remove]', function (event) {
         event.preventDefault();
-        $input.val('0').trigger('change');
-        $preview.empty();
-        $remove.prop('hidden', true);
+
+        if (!window.confirm('این مورد حذف شود؟')) {
+          return;
+        }
+
+        $(this).closest('[data-moon-repeater-row]').remove();
       });
     });
 

@@ -211,6 +211,9 @@ class Moon_Settings {
 
 				return implode( ',', array_values( array_intersect( array_map( 'sanitize_key', $values ), $options ) ) );
 
+			case 'repeater':
+				return self::sanitize_repeater( $field, $value );
+
 			case 'sortable':
 				$options = isset( $field['options'] ) ? array_keys( $field['options'] ) : array();
 				$rows    = array();
@@ -242,6 +245,60 @@ class Moon_Settings {
 			default:
 				return sanitize_text_field( (string) $value );
 		}
+	}
+
+	/**
+	 * Sanitise the rows of a repeatable field.
+	 *
+	 * @param array $field Field definition.
+	 * @param mixed $value Raw rows (array from the panel, JSON from an import).
+	 * @return array
+	 */
+	public static function sanitize_repeater( $field, $value ) {
+		if ( is_string( $value ) ) {
+			$decoded = json_decode( $value, true );
+			$value   = is_array( $decoded ) ? $decoded : array();
+		}
+
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+
+		$subfields = isset( $field['fields'] ) ? $field['fields'] : array();
+		$max       = isset( $field['max'] ) ? (int) $field['max'] : 20;
+		$rows      = array();
+
+		foreach ( $value as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			$clean = array();
+			$empty = true;
+
+			foreach ( $subfields as $sub ) {
+				$raw = isset( $row[ $sub['key'] ] ) ? $row[ $sub['key'] ] : '';
+
+				$clean[ $sub['key'] ] = self::sanitize_value( $sub, $raw );
+
+				if ( ! empty( $clean[ $sub['key'] ] ) ) {
+					$empty = false;
+				}
+			}
+
+			// A blank row (what "افزودن" starts with) is not stored.
+			if ( $empty ) {
+				continue;
+			}
+
+			$rows[] = $clean;
+
+			if ( count( $rows ) >= $max ) {
+				break;
+			}
+		}
+
+		return $rows;
 	}
 
 	/**

@@ -180,6 +180,134 @@ function moon_opt( $key, $default = null ) {
 }
 
 /**
+ * Rows of a repeatable setting (a list the panel can add to and remove from).
+ *
+ * Rows are stored as an array of key => value maps; a JSON string is accepted
+ * too so an imported snapshot keeps working.
+ *
+ * @param string $key      Option key.
+ * @param array  $fallback Rows used when nothing is stored.
+ * @return array
+ */
+function moon_rows( $key, $fallback = array() ) {
+	$raw = class_exists( 'Moon_Settings' ) ? Moon_Settings::get( $key ) : moon_opt( $key );
+
+	if ( is_string( $raw ) && '' !== $raw ) {
+		$decoded = json_decode( $raw, true );
+		$raw     = is_array( $decoded ) ? $decoded : array();
+	}
+
+	if ( is_array( $raw ) && ! empty( $raw ) ) {
+		return array_values( array_filter( $raw, 'is_array' ) );
+	}
+
+	return $fallback;
+}
+
+/**
+ * Shipped collection cards for the homepage categories section.
+ *
+ * @return array
+ */
+function moon_default_category_cards() {
+	$cards = array();
+
+	foreach ( array( 1, 2 ) as $index ) {
+		$slug = 1 === $index ? 'women' : 'men';
+
+		$cards[] = array(
+			'en'    => moon_opt( 'cat' . $index . '_en' ),
+			'label' => moon_opt( 'cat' . $index . '_label' ),
+			'note'  => moon_opt( 'cat' . $index . '_note' ),
+			'url'   => wp_make_link_relative( moon_product_cat_url( $slug ) ),
+			'image' => (int) moon_opt( 'cat' . $index . '_image_id' ),
+			'file'  => 1 === $index ? 'women.jpg' : 'men.jpg',
+		);
+	}
+
+	return $cards;
+}
+
+/**
+ * Shipped customer quotes.
+ *
+ * @return array
+ */
+function moon_default_quotes() {
+	$quotes = array();
+
+	for ( $i = 1; $i <= 3; $i++ ) {
+		$quotes[] = array(
+			'text' => moon_opt( 'quote' . $i . '_text' ),
+			'name' => moon_opt( 'quote' . $i . '_name' ),
+			'city' => moon_opt( 'quote' . $i . '_city' ),
+		);
+	}
+
+	return $quotes;
+}
+
+/**
+ * Shipped scroll-story scenes.
+ *
+ * @return array
+ */
+function moon_default_scenes() {
+	$files  = array( 'atelier.jpg', 'men.jpg', 'hero.jpg' );
+	$scenes = array();
+
+	for ( $i = 1; $i <= 3; $i++ ) {
+		$scenes[] = array(
+			'eyebrow' => moon_opt( 'scene' . $i . '_eyebrow' ),
+			'text'    => moon_opt( 'scene' . $i . '_text' ),
+			'image'   => (int) moon_opt( 'scene' . $i . '_image_id' ),
+			'file'    => $files[ $i - 1 ],
+		);
+	}
+
+	return $scenes;
+}
+
+/**
+ * Shipped service benefits below the brand story.
+ *
+ * @return array
+ */
+function moon_default_benefits() {
+	$benefits = array();
+
+	for ( $i = 1; $i <= 4; $i++ ) {
+		$benefits[] = array(
+			'icon'  => moon_opt( 'benefit' . $i . '_icon' ),
+			'title' => moon_opt( 'benefit' . $i . '_title' ),
+			'desc'  => moon_opt( 'benefit' . $i . '_desc' ),
+		);
+	}
+
+	return $benefits;
+}
+
+/**
+ * Legal pages shown in the footer bar, as relative links.
+ *
+ * @return array
+ */
+function moon_default_legal_links() {
+	$links = array();
+
+	foreach ( array( 'privacy' => 'حریم خصوصی', 'terms' => 'قوانین و مقررات', 'shipping' => 'ارسال و بازگشت' ) as $slug => $label ) {
+		$page = get_page_by_path( $slug );
+
+		$links[] = array(
+			'label' => $label,
+			'url'   => $page ? wp_make_link_relative( (string) get_permalink( $page ) ) : '',
+		);
+	}
+
+	return $links;
+}
+
+/**
  * Whether WooCommerce is active.
  *
  * @return bool
@@ -363,14 +491,30 @@ function moon_asset( $file ) {
 function moon_image( $option_key, $fallback, $size = 'full', $attr = array(), $echo = true ) {
 	$stored = get_option( 'moon_options', array() );
 	$id     = isset( $stored[ $option_key ] ) ? (int) $stored[ $option_key ] : 0;
-	$html   = '';
-	$attrs  = wp_parse_args( $attr, array( 'alt' => '' ) );
+
+	return moon_image_from_id( $id, $fallback, $size, $attr, $echo );
+}
+
+/**
+ * Render an image by attachment ID, falling back to a bundled asset.
+ *
+ * @param int    $id       Attachment ID.
+ * @param string $fallback Bundled file name.
+ * @param string $size     Image size.
+ * @param array  $attr     Extra attributes.
+ * @param bool   $echo     Whether to print or return.
+ * @return string
+ */
+function moon_image_from_id( $id, $fallback, $size = 'full', $attr = array(), $echo = true ) {
+	$id    = (int) $id;
+	$html  = '';
+	$attrs = wp_parse_args( $attr, array( 'alt' => '' ) );
 
 	if ( $id ) {
 		$html = wp_get_attachment_image( $id, $size, false, $attrs );
 	}
 
-	if ( ! $html ) {
+	if ( ! $html && $fallback ) {
 		$url  = moon_asset( $fallback );
 		$meta = '';
 

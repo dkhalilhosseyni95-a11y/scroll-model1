@@ -69,14 +69,12 @@ class Moon_Footer {
 	 */
 	public static function payments() {
 		$labels = array(
-			'shetab'   => 'شتاب',
-			'zarinpal' => 'زرین‌پال',
-			'visa'     => 'Visa',
-			'master'   => 'Mastercard',
-			'cod'      => 'پرداخت در محل',
+			'visa'   => 'Visa',
+			'master' => 'Mastercard',
+			'cod'    => 'پرداخت در محل',
 		);
 
-		$selected = array_filter( explode( ',', (string) Moon_Settings::get( 'footer_payments', 'shetab,zarinpal' ) ) );
+		$selected = array_filter( explode( ',', (string) Moon_Settings::get( 'footer_payments', '' ) ) );
 		$badges   = array();
 
 		foreach ( $selected as $key ) {
@@ -94,22 +92,20 @@ class Moon_Footer {
 	 * @return array
 	 */
 	public static function legal_links() {
-		$pages = array(
-			'privacy'  => __( 'حریم خصوصی', 'moon-theme' ),
-			'terms'    => __( 'قوانین و مقررات', 'moon-theme' ),
-			'shipping' => __( 'ارسال و بازگشت', 'moon-theme' ),
-		);
 		$links = array();
 
-		foreach ( $pages as $slug => $label ) {
-			$page = get_page_by_path( $slug );
+		foreach ( moon_rows( 'footer_legal_links', moon_default_legal_links() ) as $row ) {
+			$label = isset( $row['label'] ) ? trim( (string) $row['label'] ) : '';
+			$url   = isset( $row['url'] ) ? trim( (string) $row['url'] ) : '';
 
-			if ( $page ) {
-				$links[] = array(
-					'label' => $label,
-					'url'   => (string) get_permalink( $page ),
-				);
+			if ( '' === $label || '' === $url ) {
+				continue;
 			}
+
+			$links[] = array(
+				'label' => $label,
+				'url'   => $url,
+			);
 		}
 
 		return $links;
@@ -157,34 +153,38 @@ class Moon_Footer {
 			<div class="moon-footer__wordmark" aria-hidden="true" dir="ltr">MOON</div>
 
 			<div class="moon-footer__bottom">
-				<span><?php echo esc_html( Moon_Settings::get( 'footer_copyright' ) ); ?></span>
+				<div class="moon-footer__bottom-group">
+					<span class="moon-footer__copyright"><?php echo esc_html( Moon_Settings::get( 'footer_copyright' ) ); ?></span>
 
-				<?php $legal = self::legal_links(); ?>
-				<?php if ( $legal ) : ?>
-					<span class="moon-footer__legal">
-						<?php foreach ( $legal as $legal_link ) : ?>
-							<a href="<?php echo esc_url( $legal_link['url'] ); ?>"><?php echo esc_html( $legal_link['label'] ); ?></a>
-						<?php endforeach; ?>
+					<?php $legal = self::legal_links(); ?>
+					<?php if ( $legal ) : ?>
+						<nav class="moon-footer__legal" aria-label="<?php esc_attr_e( 'صفحات قانونی', 'moon-theme' ); ?>">
+							<?php foreach ( $legal as $legal_link ) : ?>
+								<a href="<?php echo esc_url( $legal_link['url'] ); ?>"><?php echo esc_html( $legal_link['label'] ); ?></a>
+							<?php endforeach; ?>
+						</nav>
+					<?php endif; ?>
+				</div>
+
+				<div class="moon-footer__bottom-group moon-footer__bottom-group--end">
+					<?php $badges = self::payments(); ?>
+					<?php if ( $badges ) : ?>
+						<span class="moon-footer__pay">
+							<?php foreach ( $badges as $badge ) : ?>
+								<span class="moon-pay-badge" dir="auto"><?php echo esc_html( $badge ); ?></span>
+							<?php endforeach; ?>
+						</span>
+					<?php endif; ?>
+
+					<?php if ( Moon_Settings::get( 'footer_cities' ) ) : ?>
+						<span dir="ltr"><?php echo esc_html( Moon_Settings::get( 'footer_cities' ) ); ?></span>
+					<?php endif; ?>
+
+					<span class="moon-footer__credit">
+						<?php esc_html_e( 'طراحی شده توسط', 'moon-theme' ); ?>
+						<a href="https://danisite.ir/" target="_blank" rel="noopener nofollow"><?php esc_html_e( 'دنی‌سایت', 'moon-theme' ); ?></a>
 					</span>
-				<?php endif; ?>
-
-				<?php $badges = self::payments(); ?>
-				<?php if ( $badges ) : ?>
-					<span class="moon-footer__pay">
-						<?php foreach ( $badges as $badge ) : ?>
-							<span class="moon-pay-badge" dir="auto"><?php echo esc_html( $badge ); ?></span>
-						<?php endforeach; ?>
-					</span>
-				<?php endif; ?>
-
-				<?php if ( Moon_Settings::get( 'footer_cities' ) ) : ?>
-					<span dir="ltr"><?php echo esc_html( Moon_Settings::get( 'footer_cities' ) ); ?></span>
-				<?php endif; ?>
-
-				<span class="moon-footer__credit">
-					<?php esc_html_e( 'طراحی شده توسط', 'moon-theme' ); ?>
-					<a href="https://danisite.ir/" target="_blank" rel="noopener nofollow"><?php esc_html_e( 'دنی‌سایت', 'moon-theme' ); ?></a>
-				</span>
+				</div>
 			</div>
 		</footer>
 		<?php
