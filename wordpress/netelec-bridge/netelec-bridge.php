@@ -54,11 +54,28 @@ function netelec_bridge_settings() {
 	$phone   = get_option( 'netelec_phone' );
 	$email   = get_option( 'netelec_email' );
 	$address = trim( get_option( 'woocommerce_store_address', '' ) . ' ' . get_option( 'woocommerce_store_city', '' ) );
+	$hero_bg = 0;
+	$brands  = array();
 
 	if ( function_exists( 'netelec_opt' ) ) {
 		$phone   = netelec_opt( 'phone' ) ? netelec_opt( 'phone' ) : $phone;
 		$email   = netelec_opt( 'footer_email' ) ? netelec_opt( 'footer_email' ) : $email;
 		$address = netelec_opt( 'footer_address' ) ? netelec_opt( 'footer_address' ) : $address;
+
+		// Hero background and brand tiles are edited in the theme settings panel.
+		$hero_bg = (int) netelec_opt( 'hero_bg_id' );
+		for ( $i = 1; $i <= 6; $i++ ) {
+			$brand_name = trim( (string) netelec_opt( 'brand_' . $i . '_name' ) );
+			if ( '' === $brand_name ) {
+				continue;
+			}
+			$image_id = (int) netelec_opt( 'brand_' . $i . '_image' );
+			$brands[] = array(
+				'name'  => $brand_name,
+				'image' => $image_id ? (string) wp_get_attachment_image_url( $image_id, 'medium' ) : '',
+				'url'   => trim( (string) netelec_opt( 'brand_' . $i . '_url' ) ),
+			);
+		}
 	}
 
 	return array(
@@ -74,6 +91,8 @@ function netelec_bridge_settings() {
 		'home'        => home_url( '/' ),
 		'postsPerPage' => (int) get_option( 'posts_per_page', 10 ),
 		'paymentGatewaysConfigured' => netelec_bridge_payment_methods_count() > 0,
+		'heroBg'      => $hero_bg ? (string) wp_get_attachment_image_url( $hero_bg, 'full' ) : '',
+		'brands'      => $brands,
 	);
 }
 

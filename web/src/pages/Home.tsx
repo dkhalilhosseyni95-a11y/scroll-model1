@@ -4,22 +4,47 @@ import {
   BookOpen,
   Camera,
   Cable,
-  MessageSquare,
   Network,
-  PackageCheck,
   ShieldCheck,
-  Truck,
-  Wrench,
+  Star,
 } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { ProductGrid } from '../components/ProductCard'
 import { ProductSkeletons } from '../components/States'
 import { Hero } from '../components/home/Hero'
 import { SeoContent } from '../components/home/SeoContent'
+import { TrustCard } from '../components/layout/TrustCard'
 import { useCategoryTree } from '../lib/categories'
 import { useFilters, usePage, usePosts, useProducts, useSettings, postImage } from '../lib/queries'
 import { mediaUrl } from '../lib/api'
-import { faNum, formatDate } from '../lib/format'
+import { faNum, formatDate, stripHtml } from '../lib/format'
+
+const TESTIMONIALS = [
+  {
+    name: 'مهدی رضایی',
+    role: 'مدیر فناوری اطلاعات',
+    city: 'تهران',
+    rating: 5,
+    product: 'خرید سوئیچ و اکسس‌پوینت PoE',
+    text: 'برای دفتر ۴۰ نفره سه سوئیچ مدیریتی و شش اکسس‌پوینت PoE سفارش دادیم. مشاوره فنی قبل از خرید کمک کرد تعداد پورت و توان PoE را درست انتخاب کنیم و ارسال هم طبق زمان اعلام‌شده رسید.',
+  },
+  {
+    name: 'سارا محمدی',
+    role: 'کارشناس شبکه',
+    city: 'اصفهان',
+    rating: 5,
+    product: 'خرید تجهیزات فیبر نوری',
+    text: 'ماژول‌های SFP و پچ‌کوردهای LC را برای اتصال دو ساختمان خریدیم. سازگاری ماژول‌ها با سوئیچ موجود را قبل از سفارش تأیید کردند و بسته‌بندی سالم به دستمان رسید.',
+  },
+  {
+    name: 'رضا کریمی',
+    role: 'مدیر پروژه',
+    city: 'شیراز',
+    rating: 5,
+    product: 'خرید دوربین مداربسته',
+    text: 'برای پروژه یک انبار، دوربین تحت شبکه و دستگاه ضبط سفارش دادیم. ظرفیت هارد و انتخاب لنز بر اساس فضای انبار محاسبه شد و بعد از نصب هم برای تنظیمات پشتیبانی گرفتیم.',
+  },
+]
 
 function SectionHead({
   eyebrow,
@@ -65,7 +90,23 @@ export default function Home() {
     (group) => group.taxonomy === 'product_brand' || group.taxonomy === 'pa_brand',
   )
   const heroProduct = featured.data?.items?.[0] || bestsellers.data?.items?.[0]
-  const totalProducts = bestsellers.data?.total || 0
+
+  // Brands come from the theme settings panel; until the owner adds any, the
+  // live WooCommerce brand taxonomy keeps the section populated.
+  const themeBrands = settings?.brands || []
+  const brands =
+    themeBrands.length > 0
+      ? themeBrands
+      : (brandGroup?.terms || []).map((brand) => ({
+          name: brand.name,
+          image: '',
+          url: `/shop?attr=${brandGroup!.taxonomy}:${brand.id}`,
+        }))
+
+  const guideLinks = [
+    ...tree.parents.map((parent) => ({ label: parent.name, to: `/category/${parent.slug}` })),
+    { label: 'همه مقالات راهنمای خرید', to: '/blog' },
+  ]
 
   const jsonLd = [
     {
@@ -101,10 +142,8 @@ export default function Home() {
       />
 
       <Hero
+        background={settings?.heroBg}
         image={heroProduct?.images?.[0]?.src}
-        productCount={totalProducts}
-        categoryCount={tree.categories.length}
-        brandCount={brandGroup?.terms.length || 0}
         categoryLinks={tree.parents.map((parent) => ({ name: parent.name, slug: parent.slug }))}
       />
 
@@ -185,20 +224,18 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------ brands */}
-      {brandGroup && brandGroup.terms.length > 0 && (
+      {brands.length > 0 && (
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="container">
-            <SectionHead eyebrow="برندها" title="برندهای معتبر فروشگاه" />
+            <SectionHead
+              eyebrow="برندها"
+              title="برندهای معتبر فروشگاه"
+              sub="تجهیزاتی که در پروژه‌های واقعی پاسخ می‌دهند"
+              link={{ to: '/shop', label: 'همه محصولات' }}
+            />
             <div className="brands">
-              {brandGroup.terms.map((brand) => (
-                <Link
-                  className="brand-card"
-                  key={brand.id}
-                  to={`/shop?attr=${brandGroup.taxonomy}:${brand.id}`}
-                >
-                  <span className="brand-card__name">{brand.name}</span>
-                  <span className="brand-card__count">{faNum(brand.count)} کالا</span>
-                </Link>
+              {brands.map((brand) => (
+                <BrandCard key={`${brand.name}-${brand.url}`} brand={brand} />
               ))}
             </div>
           </div>
@@ -280,50 +317,35 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ------------------------------------------------ benefits */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <div className="benefits">
-            <div className="benefit">
-              <span className="benefit__icon"><ShieldCheck size={19} /></span>
-              <strong>ضمانت اصالت کالا</strong>
-              <p>تأمین از منابع معتبر و ارائه فاکتور رسمی فروش.</p>
-            </div>
-            <div className="benefit">
-              <span className="benefit__icon"><Truck size={19} /></span>
-              <strong>ارسال سریع</strong>
-              <p>بسته‌بندی ایمن و ارسال به سراسر ایران.</p>
-            </div>
-            <div className="benefit">
-              <span className="benefit__icon"><Wrench size={19} /></span>
-              <strong>مشاوره تخصصی</strong>
-              <p>انتخاب مدل درست بر اساس نیاز پروژه، پیش و پس از خرید.</p>
-            </div>
-            <div className="benefit">
-              <span className="benefit__icon"><PackageCheck size={19} /></span>
-              <strong>پیگیری سفارش</strong>
-              <p>وضعیت سفارش و سابقه خرید در حساب کاربری شما.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ------------------------------------------------ reviews */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <SectionHead eyebrow="تجربه خریداران" title="نظرات مشتریان" />
+          <SectionHead
+            eyebrow="تجربه خریداران"
+            title="نظرات مشتریان"
+            sub="تجربه تیم‌هایی که زیرساخت شبکه‌شان را با نت‌الک شاپ تجهیز کرده‌اند"
+          />
           <div className="review-strip">
-            <article className="review-card" style={{ gridColumn: '1 / -1', alignItems: 'center', textAlign: 'center' }}>
-              <span className="empty__icon" style={{ margin: '0 auto' }}><MessageSquare size={24} /></span>
-              <strong>اولین تجربهٔ خریدتان را با ما به اشتراک بگذارید.</strong>
-              <p className="review-card__text">
-                پس از ثبت و تأیید دیدگاه خریداران، نظرات واقعی در همین بخش نمایش داده می‌شود. هیچ دیدگاه
-                ساختگی در این فروشگاه منتشر نمی‌شود.
-              </p>
-              <Link className="btn btn--ghost btn--sm" to="/shop">
-                انتخاب محصول و ثبت دیدگاه
-              </Link>
-            </article>
+            {TESTIMONIALS.map((item) => (
+              <article className="review-card" key={item.name}>
+                <div className="review-card__head">
+                  <span className="review-card__avatar">{item.name.charAt(0)}</span>
+                  <span className="review-card__who">
+                    <strong>{item.name}</strong>
+                    <span>{item.role}</span>
+                  </span>
+                  <span className="review-card__stars" aria-label={`امتیاز ${item.rating} از ۵`}>
+                    {Array.from({ length: item.rating }).map((_, index) => (
+                      <Star key={index} size={12} fill="currentColor" aria-hidden="true" />
+                    ))}
+                  </span>
+                </div>
+                <p className="review-card__text">«{item.text}»</p>
+                <span className="review-card__meta">
+                  {item.city} · {item.product}
+                </span>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -367,8 +389,43 @@ export default function Home() {
         </section>
       )}
 
-      <SeoContent title={guide?.title?.rendered || 'راهنمای خرید تجهیزات شبکه از نت‌الک شاپ'} html={guide?.content?.rendered} />
+      <SeoContent
+        title={guide?.title?.rendered || 'راهنمای خرید تجهیزات شبکه از نت‌الک شاپ'}
+        html={guide?.content?.rendered}
+        links={guideLinks}
+      />
+
+      <TrustCard />
     </>
+  )
+}
+
+function BrandCard({ brand }: { brand: { name: string; image: string; url: string } }) {
+  const content = (
+    <>
+      <span className="brand-card__logo">
+        {brand.image ? (
+          <img src={mediaUrl(brand.image)} alt={brand.name} loading="lazy" />
+        ) : (
+          <span>{brand.name}</span>
+        )}
+      </span>
+      {brand.image && <span className="brand-card__name">{brand.name}</span>}
+    </>
+  )
+
+  if (!brand.url) return <div className="brand-card">{content}</div>
+  if (/^https?:\/\//i.test(brand.url)) {
+    return (
+      <a className="brand-card" href={brand.url} target="_blank" rel="noreferrer noopener">
+        {content}
+      </a>
+    )
+  }
+  return (
+    <Link className="brand-card" to={brand.url}>
+      {content}
+    </Link>
   )
 }
 

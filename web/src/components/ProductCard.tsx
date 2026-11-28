@@ -130,7 +130,8 @@ export function ProductCard({ product }: { product: StoreProduct }) {
               disabled={addToCart.isPending || outOfStock}
               aria-label="افزودن به سبد خرید"
             >
-              {addToCart.isPending ? <span className="spinner spinner--dark" /> : <ShoppingCart size={17} />}
+              {addToCart.isPending ? <span className="spinner spinner--dark" /> : <ShoppingCart size={15} />}
+              <span>افزودن به سبد</span>
             </button>
           )}
         </div>

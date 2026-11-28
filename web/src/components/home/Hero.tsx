@@ -1,21 +1,29 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ShieldCheck, Sparkles } from 'lucide-react'
 import { mediaUrl } from '../../lib/api'
-import { faNum } from '../../lib/format'
 
 interface HeroProps {
+  background?: string
   image?: string
-  productCount: number
-  categoryCount: number
-  brandCount: number
   categoryLinks: { name: string; slug: string }[]
 }
 
-export function Hero({ image, productCount, categoryCount, brandCount, categoryLinks }: HeroProps) {
+export function Hero({ background, image, categoryLinks }: HeroProps) {
+  const bg = mediaUrl(background)
+
   return (
     <section className="hero">
       <div className="container">
-        <div className="hero__panel">
+        <div
+          className={`hero__panel${bg ? ' hero__panel--image' : ''}`}
+          style={
+            bg
+              ? {
+                  backgroundImage: `linear-gradient(100deg, rgba(6, 17, 33, 0.95) 0%, rgba(6, 17, 33, 0.82) 52%, rgba(6, 17, 33, 0.6) 100%), url("${bg}")`,
+                }
+              : undefined
+          }
+        >
           <div className="hero__content">
             <span className="hero__eyebrow">
               <Sparkles size={13} aria-hidden="true" />
@@ -39,20 +47,6 @@ export function Hero({ image, productCount, categoryCount, brandCount, categoryL
                 مشاوره خرید
               </Link>
             </div>
-            <div className="hero__stats">
-              <div className="hero__stat">
-                <strong>{faNum(productCount)}</strong>
-                <span>کالای تخصصی</span>
-              </div>
-              <div className="hero__stat">
-                <strong>{faNum(categoryCount)}</strong>
-                <span>دپارتمان و زیردسته</span>
-              </div>
-              <div className="hero__stat">
-                <strong>{faNum(brandCount)}</strong>
-                <span>برند معتبر</span>
-              </div>
-            </div>
           </div>
 
           <div className="hero__visual" aria-hidden="true">
@@ -74,14 +68,14 @@ export function Hero({ image, productCount, categoryCount, brandCount, categoryL
 
         {categoryLinks.length > 0 && (
           <div className="trust-strip">
-            {categoryLinks.slice(0, 4).map((category) => (
+            {categoryLinks.slice(0, 6).map((category) => (
               <Link className="trust-strip__item" key={category.slug} to={`/category/${category.slug}`}>
                 <span className="trust-strip__icon">
                   <ArrowLeft size={16} />
                 </span>
                 <span>
                   <strong>{category.name}</strong>
-                  <span>مشاهده محصولات دپارتمان</span>
+                  <span>مشاهده محصولات</span>
                 </span>
               </Link>
             ))}

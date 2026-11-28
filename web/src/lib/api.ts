@@ -371,6 +371,12 @@ export interface Address {
   phone: string
 }
 
+export interface StoreBrand {
+  name: string
+  image: string
+  url: string
+}
+
 export interface StoreSettings {
   name: string
   description: string
@@ -382,6 +388,10 @@ export interface StoreSettings {
   currencySymbol: string
   postsPerPage: number
   paymentGatewaysConfigured: boolean
+  /** Hero background image managed in the theme settings panel. */
+  heroBg?: string
+  /** Brand tiles managed in the theme settings panel. */
+  brands?: StoreBrand[]
 }
 
 /** Address shape returned by the NETELEC bridge (camelCase). */

@@ -70,6 +70,27 @@ function netelec_customize_register( $wp_customize ) {
 		);
 	}
 
+	$wp_customize->add_setting(
+		'netelec_settings[hero_bg_id]',
+		array(
+			'type'              => 'option',
+			'default'           => $defaults['hero_bg_id'],
+			'sanitize_callback' => 'absint',
+			'transport'         => 'refresh',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Media_Control(
+			$wp_customize,
+			'netelec_settings[hero_bg_id]',
+			array(
+				'label'     => 'تصویر پس‌زمینه هیرو',
+				'section'   => 'netelec_hero',
+				'mime_type' => 'image',
+			)
+		)
+	);
+
 	$wp_customize->add_section(
 		'netelec_colors',
 		array(
