@@ -1,0 +1,182 @@
+/*
+ * MOON — My Account, login, registration and password recovery.
+ * Loaded on account pages only. Logical properties keep RTL and LTR correct.
+ */
+
+/* Layout: the sidebar grid only applies to the logged-in dashboard. */
+.woocommerce-account .woocommerce { display: block; }
+.moon-account { display: grid; gap: 1.5rem; align-items: start; min-width: 0; }
+@media (min-width: 900px) {
+  .moon-account { grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; }
+  .moon-account__nav { position: sticky; top: calc(var(--moon-header-offset, 6rem) + .5rem); }
+}
+.moon-account__content { min-width: 0; padding: 0; border: 0; background: none; }
+
+/* Navigation */
+.moon-account__nav { min-width: 0; display: grid; gap: .75rem; }
+.moon-account__me { display: flex; align-items: center; gap: .75rem; padding: .9rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.moon-account__avatar { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--foreground); color: var(--background); font-weight: 600; }
+.moon-account__me-text { min-width: 0; display: grid; }
+.moon-account__me-text strong, .moon-account__me-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moon-account__me-text small { color: var(--muted-foreground); font-size: .75rem; direction: ltr; text-align: start; }
+.moon-account__menu { display: flex; flex-direction: column; gap: .2rem; margin: 0; padding: .5rem; list-style: none; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.moon-account__menu a, .moon-account__link {
+  display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 2.75rem; padding: .6rem .8rem;
+  border: 0; border-radius: .65rem; background: none; color: var(--muted-foreground); font: inherit; font-size: .88rem; text-align: start; text-decoration: none; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+.moon-account__menu a:hover, .moon-account__link:hover { background: var(--fg-5); color: var(--foreground); }
+.moon-account__menu li.is-active a { background: var(--foreground); color: var(--background); }
+.moon-account__menu a:focus-visible, .moon-account__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.moon-account__menu .woocommerce-MyAccount-navigation-link--customer-logout a { color: var(--sale, #c0392b); }
+.moon-account__menu .woocommerce-MyAccount-navigation-link--customer-logout.is-active a { color: var(--background); }
+
+@media (max-width: 899px) {
+  /* Horizontal, swipeable tab strip instead of a tall stacked list. */
+  .moon-account__menu:not(.moon-account__menu--extra) { flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .moon-account__menu:not(.moon-account__menu--extra)::-webkit-scrollbar { display: none; }
+  .moon-account__menu:not(.moon-account__menu--extra) li { flex: none; scroll-snap-align: start; }
+  .moon-account__menu:not(.moon-account__menu--extra) a { width: auto; white-space: nowrap; }
+  .moon-account__menu--extra { display: none; }
+}
+
+/* Headings and shared blocks */
+.moon-account__heading { margin: 0 0 1rem; font-size: clamp(1.25rem, 2vw + .6rem, 1.6rem); font-weight: 600; }
+.moon-dash { display: grid; gap: 1.25rem; min-width: 0; }
+.moon-dash__hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(1.1rem, 3vw, 1.75rem); border: 1px solid var(--border); border-radius: 1.1rem; background: var(--card); }
+.moon-dash__eyebrow { margin: 0 0 .25rem; font-size: .72rem; letter-spacing: .08em; color: var(--muted-foreground); }
+.moon-dash__title { margin: 0; font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 600; }
+.moon-dash__lead { margin: .35rem 0 0; color: var(--muted-foreground); font-size: .9rem; line-height: 1.8; }
+.moon-dash__stats { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.moon-stat { display: grid; gap: .3rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); color: inherit; text-decoration: none; }
+a.moon-stat:hover { border-color: var(--accent); }
+.moon-stat__label { color: var(--muted-foreground); font-size: .78rem; }
+.moon-stat__value { font-size: 1.3rem; font-weight: 600; overflow-wrap: anywhere; }
+.moon-dash__block { display: grid; gap: .85rem; }
+.moon-dash__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.moon-dash__head h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.moon-linkbtn { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.moon-dash__shortcuts { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.moon-shortcut { display: flex; align-items: center; gap: .65rem; min-height: 3rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--card); color: inherit; font-size: .88rem; text-decoration: none; transition: border-color .2s ease; }
+.moon-shortcut:hover { border-color: var(--accent); }
+
+/* Empty state */
+.moon-account .moon-empty { display: grid; justify-items: center; gap: .75rem; padding: 2rem 1rem; border: 1px dashed var(--border); border-radius: 1rem; text-align: center; color: var(--muted-foreground); }
+.moon-account .moon-empty p { margin: 0; }
+
+/* Order cards */
+.moon-orders { display: grid; gap: .85rem; }
+.moon-order { display: grid; gap: .85rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); min-width: 0; }
+.moon-order__head, .moon-vieworder__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.moon-order__number { margin: 0; font-size: .98rem; font-weight: 600; }
+.moon-order__date, .moon-vieworder__meta { display: block; margin: .15rem 0 0; color: var(--muted-foreground); font-size: .8rem; }
+.moon-order__items { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.moon-order__items li { width: 3.25rem; height: 3.25rem; overflow: hidden; border: 1px solid var(--border); border-radius: .6rem; background: var(--fg-5); }
+.moon-order__items img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.moon-order__more { display: grid; place-items: center; font-size: .8rem; color: var(--muted-foreground); }
+.moon-order__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .85rem; border-top: 1px solid var(--border); }
+.moon-order__total { display: grid; gap: .1rem; font-size: .8rem; color: var(--muted-foreground); }
+.moon-order__total strong { color: var(--foreground); font-size: 1rem; }
+.moon-order__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.moon-account .moon-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding-inline: 1.25rem; text-decoration: none; }
+
+/* Status badges (colour is never the only signal: the label is always printed) */
+.moon-status { flex: none; display: inline-block; padding: .25rem .7rem; border-radius: 999px; background: var(--fg-5); color: var(--foreground); font-size: .75rem; white-space: nowrap; }
+.moon-status--completed { background: #e7f6ec; color: #1d6b3a; }
+.moon-status--processing, .moon-status--on-hold { background: #fff4de; color: #8a5a00; }
+.moon-status--pending { background: #eef1f6; color: #3d4a63; }
+.moon-status--cancelled, .moon-status--failed, .moon-status--refunded { background: #fdeaea; color: #9b2c2c; }
+
+.moon-account__pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.moon-account__pager-info { color: var(--muted-foreground); font-size: .85rem; }
+
+/* View order: style WooCommerce's own tables */
+.moon-vieworder { display: grid; gap: 1.1rem; min-width: 0; }
+.moon-vieworder__back { justify-self: start; }
+.moon-vieworder__notes, .moon-account .woocommerce-order-details, .moon-account .woocommerce-customer-details { padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); min-width: 0; }
+.moon-account .woocommerce-order-details__title, .moon-account .woocommerce-column__title, .moon-vieworder__notes h3 { margin: 0 0 .8rem; font-size: 1.02rem; font-weight: 600; }
+.moon-account .woocommerce-table--order-details { display: table; width: 100%; border-collapse: collapse; }
+.moon-account .woocommerce-table--order-details th, .moon-account .woocommerce-table--order-details td { padding: .7rem .4rem; border-bottom: 1px solid var(--border); text-align: start; font-size: .88rem; vertical-align: top; }
+.moon-account .woocommerce-table--order-details tfoot th { font-weight: 500; color: var(--muted-foreground); }
+.moon-account .woocommerce-columns--addresses { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.moon-account .woocommerce-columns--addresses .col-1, .moon-account .woocommerce-columns--addresses .col-2 { float: none; width: auto; max-width: none; }
+.moon-account address { font-style: normal; line-height: 1.9; overflow-wrap: anywhere; }
+.moon-vieworder .notes { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
+.moon-vieworder .notes .meta { margin: 0 0 .2rem; color: var(--muted-foreground); font-size: .75rem; }
+
+/* Addresses */
+.moon-addresses { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.moon-address { padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); min-width: 0; }
+.moon-address__head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+.moon-address__head h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+
+/* Downloads (WooCommerce table, presented as cards on small screens) */
+.moon-account .woocommerce-table--order-downloads, .moon-account table.shop_table { width: 100%; border-collapse: collapse; }
+.moon-account table.shop_table th, .moon-account table.shop_table td { padding: .7rem .5rem; text-align: start; border-bottom: 1px solid var(--border); font-size: .88rem; }
+@media (max-width: 640px) {
+  .moon-account table.woocommerce-table--order-downloads thead { display: none; }
+  .moon-account table.woocommerce-table--order-downloads, .moon-account table.woocommerce-table--order-downloads tbody, .moon-account table.woocommerce-table--order-downloads tr, .moon-account table.woocommerce-table--order-downloads td { display: block; width: 100%; }
+  .moon-account table.woocommerce-table--order-downloads tr { margin-bottom: .75rem; padding: .5rem; border: 1px solid var(--border); border-radius: .85rem; }
+  .moon-account table.woocommerce-table--order-downloads td { display: flex; justify-content: space-between; gap: 1rem; border: 0; }
+  .moon-account table.woocommerce-table--order-downloads td::before { content: attr(data-title); color: var(--muted-foreground); }
+}
+
+/* Forms: account details, address editing, auth screens */
+.moon-form-card, .woocommerce-address-fields { display: grid; gap: 1.1rem; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.moon-fieldset { display: grid; gap: .85rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.moon-fieldset legend { margin-bottom: .6rem; padding: 0; font-weight: 600; }
+.moon-account .form-row, .moon-auth .form-row { margin: 0; padding: 0; float: none; width: 100%; }
+.moon-account .woocommerce-address-fields__field-wrapper { display: grid; gap: .85rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.moon-account .woocommerce-address-fields__field-wrapper .form-row-wide, .moon-account .woocommerce-address-fields__field-wrapper .form-row-first:only-child { grid-column: 1 / -1; }
+.moon-account .woocommerce-address-fields__field-wrapper .form-row-wide { grid-column: 1 / -1; }
+.moon-account label, .moon-auth label { display: block; margin-bottom: .35rem; font-size: .85rem; color: var(--fg-80, var(--foreground)); }
+.moon-account input[type="text"], .moon-account input[type="email"], .moon-account input[type="tel"], .moon-account input[type="password"], .moon-account select, .moon-account textarea,
+.moon-auth input[type="text"], .moon-auth input[type="email"], .moon-auth input[type="tel"], .moon-auth input[type="password"] {
+  width: 100%; min-height: 2.9rem; padding: .7rem .9rem; border: 1px solid var(--border); border-radius: var(--radius, .75rem); background: var(--background); color: var(--foreground); font: inherit; font-size: 1rem;
+}
+.moon-account input:focus-visible, .moon-account select:focus-visible, .moon-account textarea:focus-visible, .moon-auth input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.moon-account input[aria-invalid="true"], .moon-account .woocommerce-invalid input, .moon-account .woocommerce-invalid select { border-color: #c0392b; }
+.moon-field__hint { display: block; margin-top: .3rem; color: var(--muted-foreground); font-size: .78rem; line-height: 1.7; }
+.moon-form-card__actions { margin: 0; }
+@media (max-width: 640px) {
+  .moon-account .woocommerce-address-fields__field-wrapper { grid-template-columns: 1fr; }
+  .moon-form-card__actions .moon-btn, .moon-auth__submit, .moon-dash__cta, .moon-order__actions .moon-btn, .moon-address__head + address + .moon-btn { width: 100%; }
+  .moon-order__foot { align-items: stretch; }
+  .moon-order__actions { width: 100%; }
+  .moon-order__actions .moon-btn { flex: 1 1 100%; }
+}
+
+/* Password visibility toggle (added by account.js) */
+.moon-password { position: relative; display: block; }
+.moon-password input { padding-inline-end: 3rem !important; }
+.moon-password__toggle { position: absolute; inset-block: 0; inset-inline-end: 0; display: grid; place-items: center; width: 3rem; border: 0; background: none; color: var(--muted-foreground); cursor: pointer; }
+.moon-password__toggle:hover { color: var(--foreground); }
+.moon-password__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: .6rem; }
+.moon-password__toggle svg { width: 1.15rem; height: 1.15rem; }
+
+/* Auth screens (logged out) */
+.moon-auth .woocommerce-form-login, .moon-auth .woocommerce-form-register { max-width: none; padding: 0; border: 0; }
+.moon-auth--single { max-width: 30rem; margin-inline: auto; }
+.woocommerce-account:not(.logged-in) .moon-auth { margin-inline: auto; }
+
+/* Notices inside account pages */
+.moon-account .woocommerce-message, .moon-account .woocommerce-error, .moon-account .woocommerce-info,
+.woocommerce-account:not(.logged-in) .woocommerce-error, .woocommerce-account:not(.logged-in) .woocommerce-message { list-style: none; margin: 0 0 1rem; padding: .85rem 1rem; border: 1px solid var(--border); border-inline-start-width: 4px; border-radius: .75rem; background: var(--card); font-size: .9rem; line-height: 1.8; }
+.moon-account .woocommerce-error, .woocommerce-account:not(.logged-in) .woocommerce-error { border-color: #c0392b; }
+.moon-account .woocommerce-message, .woocommerce-account:not(.logged-in) .woocommerce-message { border-color: #1d6b3a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-account *, .moon-auth * { transition: none !important; }
+}
+
+.moon-account__notice { margin: 0 0 1rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--card); font-size: .9rem; line-height: 1.8; }
+
+/* Phone number + verification state on the dashboard. */
+.moon-account-phone { display: flex; align-items: center; gap: .85rem; margin: 0 0 1.5rem; padding: 1rem 1.15rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.moon-account-phone__icon { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--muted); color: var(--foreground); }
+.moon-account-phone__text { display: flex; flex-direction: column; gap: .1rem; margin-inline-end: auto; }
+.moon-account-phone__text span { color: var(--muted-foreground); font-size: .74rem; }
+.moon-account-phone__text strong { font-size: .95rem; letter-spacing: .02em; }
+.moon-account-phone__badge { padding: .25rem .6rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted-foreground); font-size: .7rem; }
+.moon-account-phone__badge.is-ok { border-color: transparent; background: color-mix(in srgb, var(--success, #3f7d4f) 16%, transparent); color: var(--success, #3f7d4f); }
+@media (max-width: 560px) { .moon-account-phone { flex-wrap: wrap; } .moon-account-phone__text { margin-inline-end: 0; flex: 1 1 8rem; } }

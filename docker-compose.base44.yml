@@ -1,0 +1,130 @@
+# MOON ULTIMATE — local development environment (Base44 sandbox).
+#
+# Runs WordPress from the cloned source: the theme and the companion plugin are
+# bind-mounted, so every file edit is served immediately without a rebuild.
+#   web entry point : http://localhost:3000  (host port 3000)
+#   database        : mysql 8 (named volume, persistent)
+#   one-shot setup  : installs WordPress + WooCommerce, activates the theme and
+#                     seeds the six Persian categories and the 24 demo products.
+#
+# Start:  docker compose -f docker-compose.base44.yml up -d --build
+# Logs:   docker compose -f docker-compose.base44.yml logs -f wordpress setup
+
+name: app
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db:3306
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: moon_local_db_pass
+
+services:
+  db:
+    image: mysql:8.0
+    command: ["--default-authentication-plugin=mysql_native_password", "--skip-log-bin"]
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: moon_local_db_pass
+      MYSQL_ROOT_PASSWORD: moon_local_root_pass
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pmoon_local_root_pass --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: on-failure
+
+  wordpress:
+    image: wordpress:7.1.5-php8.2-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    environment:
+      <<: *wp-env
+      WORDPRESS_DEBUG: "1"
+      BASE44_PUBLIC_URL: https://3000-${BASE44_PUBLIC_HOST_SUFFIX}
+      BASE44_SANDBOX_HOST_DOMAIN: ${BASE44_SANDBOX_HOST_DOMAIN}
+      WORDPRESS_CONFIG_EXTRA: |
+        /* Base44 preview: the sandbox proxy forwards the internal sandbox host
+           while the browser lives on the public preview host, so proxied
+           requests resolve to the public https URL. Direct localhost requests
+           keep their own host. Compose interpolates dollars: hence $$. */
+        if ( PHP_SAPI === 'cli' ) {
+            define( 'WP_HOME', getenv( 'WP_SITE_URL' ) ?: 'http://localhost:3000' );
+        } else {
+            $$moon_host  = ! empty( $$_SERVER['HTTP_HOST'] ) ? $$_SERVER['HTTP_HOST'] : 'localhost:3000';
+            $$moon_proto = ( ! empty( $$_SERVER['HTTPS'] ) && 'off' !== $$_SERVER['HTTPS'] ) ? 'https' : 'http';
+            $$moon_public  = getenv( 'BASE44_PUBLIC_URL' );
+            $$moon_domain  = getenv( 'BASE44_SANDBOX_HOST_DOMAIN' );
+            $$moon_proxied = ( $$moon_public && $$moon_domain && str_ends_with( $$moon_host, $$moon_domain ) );
+
+            if ( $$moon_proxied ) {
+                /* Present the public host to WordPress so canonical redirects,
+                   cookies and generated URLs all match what the browser uses. */
+                $$moon_public_host = parse_url( $$moon_public, PHP_URL_HOST );
+                if ( $$moon_public_host ) {
+                    $$_SERVER['HTTP_HOST']      = $$moon_public_host;
+                    $$_SERVER['SERVER_NAME']    = $$moon_public_host;
+                    $$_SERVER['SERVER_PORT']    = '443';
+                    $$_SERVER['REQUEST_SCHEME'] = 'https';
+                    $$_SERVER['HTTPS']          = 'on';
+                }
+                define( 'WP_HOME', $$moon_public );
+            } else {
+                define( 'WP_HOME', $$moon_proto . '://' . $$moon_host );
+            }
+        }
+        define( 'WP_SITEURL', WP_HOME );
+        define( 'WP_ENVIRONMENT_TYPE', 'local' );
+        define( 'DISALLOW_FILE_EDIT', true );
+        define( 'WP_DEBUG_LOG', true );
+        define( 'WP_DEBUG_DISPLAY', false );
+        define( 'AUTOMATIC_UPDATER_DISABLED', true );
+    volumes:
+      - wp_data:/var/www/html
+      - ${BASE44_PROJECT_ROOT}/wp-content/themes/moon-ultimate:/var/www/html/wp-content/themes/moon-ultimate
+      - ${BASE44_PROJECT_ROOT}/wp-content/plugins/moon-companion:/var/www/html/wp-content/plugins/moon-companion
+      - ${BASE44_PROJECT_ROOT}/docker/php.ini:/usr/local/etc/php/conf.d/zz-base44.ini:ro
+      - ${BASE44_PROJECT_ROOT}/docker/apache-wordpress.conf:/etc/apache2/conf-enabled/zz-base44.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@file_get_contents(\"http://127.0.0.1/wp-login.php\") === false ? 1 : 0);'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: on-failure
+
+  # One-shot: WordPress install, WooCommerce, theme activation and demo content.
+  # Idempotent — safe to run on every boot.
+  setup:
+    image: wordpress:cli-php8.2
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    user: "33:33"
+    environment:
+      <<: *wp-env
+      WP_SITE_URL: https://3000-${BASE44_PUBLIC_HOST_SUFFIX}
+      WP_ADMIN_USER: moonadmin
+      WP_ADMIN_PASSWORD: moonadmin
+      WP_ADMIN_EMAIL: admin@moon-store.local
+      WP_TITLE: "MOON — فروشگاه پوشاک"
+    volumes:
+      - wp_data:/var/www/html
+      - ${BASE44_PROJECT_ROOT}/wp-content/themes/moon-ultimate:/var/www/html/wp-content/themes/moon-ultimate
+      - ${BASE44_PROJECT_ROOT}/wp-content/plugins/moon-companion:/var/www/html/wp-content/plugins/moon-companion
+      - ${BASE44_PROJECT_ROOT}/docker/setup.sh:/scripts/setup.sh:ro
+      - ${BASE44_PROJECT_ROOT}/docker/seed.php:/scripts/seed.php:ro
+      - ${BASE44_CONFIG_ROOT}/seed-images:/scripts/seed-images:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["sh /scripts/setup.sh"]
+    restart: "no"
+
+volumes:
+  db_data:
+  wp_data:
