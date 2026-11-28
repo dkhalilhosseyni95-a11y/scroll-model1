@@ -38,7 +38,7 @@ export function SeoContent({
                 aria-expanded={open}
                 onClick={() => setOpen((value) => !value)}
               >
-                {open ? 'بستن متن' : 'ادامه مطلب'}
+                {open ? 'بستن متن' : 'بیشتر بخوانید'}
                 {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
             </>

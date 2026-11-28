@@ -56,6 +56,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
     if (quoteOnly || !product.is_purchasable || outOfStock) return
     try {
       await addToCart.mutateAsync({ id: product.id, quantity: product.add_to_cart?.minimum || 1 })
+      toast(`«${product.name}» به سبد خرید اضافه شد.`)
       setCartOpen(true)
     } catch (error) {
       toast(error instanceof Error ? error.message : 'افزودن به سبد ناموفق بود.', 'error')

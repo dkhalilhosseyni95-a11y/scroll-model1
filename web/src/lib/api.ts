@@ -390,6 +390,12 @@ export interface StoreSettings {
   paymentGatewaysConfigured: boolean
   /** Hero background image managed in the theme settings panel. */
   heroBg?: string
+  /** Background position chosen in the theme settings panel. */
+  heroBgPosition?: 'center' | 'top' | 'bottom' | 'left' | 'right'
+  /** Dark overlay strength (0–95) over the hero image. */
+  heroBgOverlay?: number
+  /** Main shop categories, in the order set in the theme settings panel. */
+  shopCategories?: string[]
   /** Brand tiles managed in the theme settings panel. */
   brands?: StoreBrand[]
 }
@@ -466,6 +472,13 @@ export interface Review {
   date: string
   content: string
   rating: number
+}
+
+/** Approved product review with its product, for the homepage testimonial strip. */
+export interface FeaturedReview extends Review {
+  productId: number
+  productName: string
+  productSlug: string
 }
 
 export interface WpPost {

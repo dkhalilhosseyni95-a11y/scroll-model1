@@ -5,26 +5,26 @@ const ITEMS = [
   {
     icon: Truck,
     title: 'ارسال به سراسر ایران',
-    desc: 'بسته‌بندی ایمن و ارسال سریع به همه شهرها، با پیگیری آنلاین مرسوله.',
+    desc: 'ارسال سفارش‌ها به شهرهای مختلف ایران با بسته‌بندی مناسب و امکان پیگیری مرسوله.',
   },
   {
     icon: ShieldCheck,
     title: 'ضمانت اصالت کالا',
-    desc: 'تأمین از منابع معتبر، فاکتور رسمی و گارانتی مطابق شرایط هر محصول.',
+    desc: 'عرضه کالا با مشخصات و شرایط ضمانت اعلام‌شده برای هر محصول.',
   },
   {
     icon: Wrench,
     title: 'مشاوره فنی تخصصی',
-    desc: 'انتخاب مدل درست بر اساس نوع پروژه، تعداد کاربران و زیرساخت موجود.',
+    desc: 'راهنمایی تخصصی برای انتخاب تجهیزات مناسب پروژه، زیرساخت و نیاز شبکه.',
   },
   {
     icon: Headphones,
     title: 'پشتیبانی پیش و پس از خرید',
-    desc: 'همراهی کارشناسان برای نصب، تنظیمات و پیگیری سفارش تا تحویل نهایی.',
+    desc: 'همراهی مشتری برای پاسخ به پرسش‌های فنی و پیگیری سفارش.',
   },
 ]
 
-/** Store-wide trust card, rendered directly above the footer. */
+/** Store-wide trust card, rendered in the layout directly above the footer. */
 export function TrustCard() {
   return (
     <section className="trust-card-wrap" aria-label="مزایای خرید از نت‌الک شاپ">
@@ -33,7 +33,7 @@ export function TrustCard() {
           <div className="trust-card__head">
             <div>
               <span className="eyebrow">خرید مطمئن</span>
-              <h2 className="trust-card__title">چرا از نت‌الک شاپ خرید کنیم؟</h2>
+              <h2 className="trust-card__title">چرا خرید از نت‌الک شاپ؟</h2>
             </div>
             <p>
               از انتخاب مدل تا تحویل کالا، یک تیم فنی همراه شماست. برای مشاوره خرید هم می‌توانید
@@ -44,7 +44,7 @@ export function TrustCard() {
             {ITEMS.map((item) => (
               <div className="trust-card__item" key={item.title}>
                 <span className="trust-card__icon">
-                  <item.icon size={21} aria-hidden="true" />
+                  <item.icon size={23} aria-hidden="true" />
                 </span>
                 <strong>{item.title}</strong>
                 <p>{item.desc}</p>

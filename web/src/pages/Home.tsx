@@ -13,38 +13,18 @@ import { ProductGrid } from '../components/ProductCard'
 import { ProductSkeletons } from '../components/States'
 import { Hero } from '../components/home/Hero'
 import { SeoContent } from '../components/home/SeoContent'
-import { TrustCard } from '../components/layout/TrustCard'
-import { useCategoryTree } from '../lib/categories'
-import { useFilters, usePage, usePosts, useProducts, useSettings, postImage } from '../lib/queries'
+import { orderedParents, useCategoryTree } from '../lib/categories'
+import {
+  useFeaturedReviews,
+  useFilters,
+  usePage,
+  usePosts,
+  useProducts,
+  useSettings,
+  postImage,
+} from '../lib/queries'
 import { mediaUrl } from '../lib/api'
 import { faNum, formatDate, stripHtml } from '../lib/format'
-
-const TESTIMONIALS = [
-  {
-    name: 'مهدی رضایی',
-    role: 'مدیر فناوری اطلاعات',
-    city: 'تهران',
-    rating: 5,
-    product: 'خرید سوئیچ و اکسس‌پوینت PoE',
-    text: 'برای دفتر ۴۰ نفره سه سوئیچ مدیریتی و شش اکسس‌پوینت PoE سفارش دادیم. مشاوره فنی قبل از خرید کمک کرد تعداد پورت و توان PoE را درست انتخاب کنیم و ارسال هم طبق زمان اعلام‌شده رسید.',
-  },
-  {
-    name: 'سارا محمدی',
-    role: 'کارشناس شبکه',
-    city: 'اصفهان',
-    rating: 5,
-    product: 'خرید تجهیزات فیبر نوری',
-    text: 'ماژول‌های SFP و پچ‌کوردهای LC را برای اتصال دو ساختمان خریدیم. سازگاری ماژول‌ها با سوئیچ موجود را قبل از سفارش تأیید کردند و بسته‌بندی سالم به دستمان رسید.',
-  },
-  {
-    name: 'رضا کریمی',
-    role: 'مدیر پروژه',
-    city: 'شیراز',
-    rating: 5,
-    product: 'خرید دوربین مداربسته',
-    text: 'برای پروژه یک انبار، دوربین تحت شبکه و دستگاه ضبط سفارش دادیم. ظرفیت هارد و انتخاب لنز بر اساس فضای انبار محاسبه شد و بعد از نصب هم برای تنظیمات پشتیبانی گرفتیم.',
-  },
-]
 
 function SectionHead({
   eyebrow,
@@ -84,8 +64,11 @@ export default function Home() {
   const { data: filters } = useFilters()
   const { data: posts } = usePosts(1, 3)
   const { data: guide } = usePage('shopping-guide')
+  const { data: reviewData } = useFeaturedReviews(3)
 
-  const collections = tree.parents.slice(0, 3)
+  const parents = orderedParents(tree.parents, settings?.shopCategories)
+  const reviews = reviewData?.reviews?.slice(0, 3) || []
+  const collections = parents.slice(0, 3)
   const brandGroup = filters?.groups.find(
     (group) => group.taxonomy === 'product_brand' || group.taxonomy === 'pa_brand',
   )
@@ -104,8 +87,10 @@ export default function Home() {
         }))
 
   const guideLinks = [
-    ...tree.parents.map((parent) => ({ label: parent.name, to: `/category/${parent.slug}` })),
-    { label: 'همه مقالات راهنمای خرید', to: '/blog' },
+    ...parents.slice(0, 6).map((parent) => ({ label: parent.name, to: `/category/${parent.slug}` })),
+    { label: 'همه محصولات فروشگاه', to: '/shop' },
+    { label: 'مقالات آموزشی', to: '/blog' },
+    { label: 'راهنمای خرید', to: '/p/shopping-guide' },
   ]
 
   const jsonLd = [
@@ -143,8 +128,10 @@ export default function Home() {
 
       <Hero
         background={settings?.heroBg}
+        backgroundPosition={settings?.heroBgPosition}
+        overlay={settings?.heroBgOverlay}
         image={heroProduct?.images?.[0]?.src}
-        categoryLinks={tree.parents.map((parent) => ({ name: parent.name, slug: parent.slug }))}
+        categoryLinks={parents.slice(0, 6).map((parent) => ({ name: parent.name, slug: parent.slug }))}
       />
 
       {/* ------------------------------------------------ departments */}
@@ -161,7 +148,7 @@ export default function Home() {
               Array.from({ length: 6 }).map((_, index) => (
                 <div className="skeleton" key={index} style={{ aspectRatio: '0.86' }} />
               ))}
-            {tree.parents.map((parent) => (
+            {parents.slice(0, 6).map((parent) => (
               <Link className="cat-tile" key={parent.id} to={`/category/${parent.slug}`}>
                 <span className="cat-tile__media">
                   {parent.image?.src ? (
@@ -317,35 +304,55 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ------------------------------------------------ reviews */}
+      {/* ------------------------------------------------ reviews (real, approved WooCommerce reviews) */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
           <SectionHead
             eyebrow="تجربه خریداران"
             title="نظرات مشتریان"
-            sub="تجربه تیم‌هایی که زیرساخت شبکه‌شان را با نت‌الک شاپ تجهیز کرده‌اند"
+            sub="دیدگاه‌های ثبت‌شده مشتریان نت‌الک شاپ برای محصولات خریداری‌شده"
           />
           <div className="review-strip">
-            {TESTIMONIALS.map((item) => (
-              <article className="review-card" key={item.name}>
+            {reviews.map((review) => (
+              <article className="review-card" key={review.id}>
                 <div className="review-card__head">
-                  <span className="review-card__avatar">{item.name.charAt(0)}</span>
+                  <span className="review-card__avatar">{review.author.trim().charAt(0)}</span>
                   <span className="review-card__who">
-                    <strong>{item.name}</strong>
-                    <span>{item.role}</span>
+                    <strong>{review.author}</strong>
+                    <span>{formatDate(review.date)}</span>
                   </span>
-                  <span className="review-card__stars" aria-label={`امتیاز ${item.rating} از ۵`}>
-                    {Array.from({ length: item.rating }).map((_, index) => (
+                  <span className="review-card__stars" aria-label={`امتیاز ${review.rating} از ۵`}>
+                    {Array.from({ length: review.rating }).map((_, index) => (
                       <Star key={index} size={12} fill="currentColor" aria-hidden="true" />
                     ))}
                   </span>
                 </div>
-                <p className="review-card__text">«{item.text}»</p>
-                <span className="review-card__meta">
-                  {item.city} · {item.product}
-                </span>
+                <p className="review-card__text">«{review.content}»</p>
+                {review.productSlug && (
+                  <Link className="review-card__meta" to={`/product/${review.productSlug}`}>
+                    محصول: {review.productName}
+                  </Link>
+                )}
               </article>
             ))}
+            {reviews.length < 3 && (
+              <article className="review-card review-card--cta">
+                <div className="review-card__head">
+                  <span className="review-card__avatar"><Star size={17} aria-hidden="true" /></span>
+                  <span className="review-card__who">
+                    <strong>تجربه خود را ثبت کنید</strong>
+                    <span>مخصوص خریداران محصولات</span>
+                  </span>
+                </div>
+                <p className="review-card__text">
+                  محصول خریداری‌شده را باز کنید و دیدگاه و امتیاز خود را ثبت کنید؛ پس از تأیید در
+                  همین بخش نمایش داده می‌شود.
+                </p>
+                <Link className="btn btn--primary btn--sm" to="/account/orders">
+                  مشاهده سفارش‌های من
+                </Link>
+              </article>
+            )}
           </div>
         </div>
       </section>
@@ -394,8 +401,6 @@ export default function Home() {
         html={guide?.content?.rendered}
         links={guideLinks}
       />
-
-      <TrustCard />
     </>
   )
 }

@@ -136,6 +136,7 @@ export default function ProductPage() {
   const handleAdd = async () => {
     try {
       await addToCart.mutateAsync({ id: product.id, quantity })
+      toast(`«${product.name}» به سبد خرید اضافه شد.`)
       setCartOpen(true)
     } catch (error) {
       toast(error instanceof Error ? error.message : 'افزودن به سبد ناموفق بود.', 'error')

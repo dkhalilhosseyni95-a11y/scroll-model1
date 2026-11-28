@@ -4,12 +4,18 @@ import { mediaUrl } from '../../lib/api'
 
 interface HeroProps {
   background?: string
+  backgroundPosition?: string
+  overlay?: number
   image?: string
   categoryLinks: { name: string; slug: string }[]
 }
 
-export function Hero({ background, image, categoryLinks }: HeroProps) {
+const POSITIONS = ['center', 'top', 'bottom', 'left', 'right']
+
+export function Hero({ background, backgroundPosition, overlay = 65, image, categoryLinks }: HeroProps) {
   const bg = mediaUrl(background)
+  const alpha = Math.max(0, Math.min(95, overlay)) / 100
+  const position = backgroundPosition && POSITIONS.includes(backgroundPosition) ? backgroundPosition : 'center'
 
   return (
     <section className="hero">
@@ -19,7 +25,10 @@ export function Hero({ background, image, categoryLinks }: HeroProps) {
           style={
             bg
               ? {
-                  backgroundImage: `linear-gradient(100deg, rgba(6, 17, 33, 0.95) 0%, rgba(6, 17, 33, 0.82) 52%, rgba(6, 17, 33, 0.6) 100%), url("${bg}")`,
+                  backgroundImage: `linear-gradient(100deg, rgba(6, 17, 33, ${alpha}) 0%, rgba(6, 17, 33, ${
+                    alpha * 0.86
+                  }) 52%, rgba(6, 17, 33, ${alpha * 0.6}) 100%), url("${bg}")`,
+                  backgroundPosition: position,
                 }
               : undefined
           }

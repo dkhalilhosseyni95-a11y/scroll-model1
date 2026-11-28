@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { Header } from './Header'
 import { Footer } from './Footer'
+import { TrustCard } from './TrustCard'
 import { CartDrawer } from './CartDrawer'
 import { Toaster } from '../Toaster'
 
@@ -19,6 +20,7 @@ export function Layout() {
       <main id="main">
         <Outlet />
       </main>
+      <TrustCard />
       <Footer />
       <CartDrawer />
       <Toaster />

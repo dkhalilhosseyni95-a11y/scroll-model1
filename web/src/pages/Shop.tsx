@@ -7,8 +7,9 @@ import { Pagination } from '../components/Pagination'
 import { ProductGrid } from '../components/ProductCard'
 import { ErrorState, ProductSkeletons, ShopEmpty } from '../components/States'
 import { Filters, type FilterState } from '../components/shop/Filters'
-import { useCategoryTree } from '../lib/categories'
-import { useFilters, useProducts } from '../lib/queries'
+import { MainCategories } from '../components/shop/MainCategories'
+import { orderedParents, useCategoryTree } from '../lib/categories'
+import { useFilters, useProducts, useSettings } from '../lib/queries'
 import { mediaUrl, type StoreCategory } from '../lib/api'
 import { faNum, stripHtml } from '../lib/format'
 
@@ -27,9 +28,11 @@ export default function Shop() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const tree = useCategoryTree()
   const { data: filters } = useFilters()
+  const { data: settings } = useSettings()
 
   const category: StoreCategory | undefined = slug ? tree.bySlug.get(slug) : undefined
   const children = category ? tree.childrenByParent.get(category.id) || [] : []
+  const mainCategories = orderedParents(tree.parents, settings?.shopCategories).slice(0, 6)
 
   const page = Number(params.get('page') || 1)
   const sort = params.get('sort') || 'menu_order'
@@ -213,6 +216,8 @@ export default function Shop() {
             </p>
           </div>
         )}
+
+        {!category && mainCategories.length > 0 && <MainCategories categories={mainCategories} />}
 
         <div className="shop">
           <aside className="shop__aside" aria-label="فیلتر محصولات">

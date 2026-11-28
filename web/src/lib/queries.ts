@@ -7,6 +7,7 @@ import {
   type Cart,
   type Customer,
   type CustomerOrder,
+  type FeaturedReview,
   type FiltersResponse,
   type Review,
   type StoreCategory,
@@ -265,6 +266,16 @@ export function useReviews(productId?: number) {
     enabled: Boolean(productId),
     queryFn: () =>
       bridge<{ reviews: Review[]; count: number; average: number }>(`/reviews?product_id=${productId}`),
+  })
+}
+
+/** Approved WooCommerce reviews across the catalog, for the homepage. */
+export function useFeaturedReviews(limit = 3) {
+  return useQuery({
+    queryKey: ['featured-reviews', limit],
+    queryFn: () =>
+      bridge<{ reviews: FeaturedReview[]; count: number }>(`/featured-reviews?per_page=${limit}`),
+    staleTime: 60_000,
   })
 }
 

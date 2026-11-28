@@ -34,7 +34,7 @@ function netelec_customize_register( $wp_customize ) {
 	$wp_customize->add_section(
 		'netelec_hero',
 		array(
-			'title'       => 'NETELEC — بنر صفحه اصلی',
+			'title'       => 'NETELEC — تنظیمات بنر اصلی صفحه نخست',
 			'priority'    => 30,
 			'description' => 'برای تنظیمات کامل‌تر از پیشخوان > قالب NETELEC استفاده کنید.',
 		)
@@ -88,6 +88,51 @@ function netelec_customize_register( $wp_customize ) {
 				'section'   => 'netelec_hero',
 				'mime_type' => 'image',
 			)
+		)
+	);
+
+	$wp_customize->add_setting(
+		'netelec_settings[hero_bg_position]',
+		array(
+			'type'              => 'option',
+			'default'           => $defaults['hero_bg_position'],
+			'sanitize_callback' => 'sanitize_key',
+			'transport'         => 'refresh',
+		)
+	);
+	$wp_customize->add_control(
+		'netelec_settings[hero_bg_position]',
+		array(
+			'label'   => 'موقعیت تصویر پس‌زمینه',
+			'section' => 'netelec_hero',
+			'type'    => 'select',
+			'choices' => array(
+				'center' => 'وسط',
+				'top'    => 'بالا',
+				'bottom' => 'پایین',
+				'left'   => 'چپ',
+				'right'  => 'راست',
+			),
+		)
+	);
+
+	$wp_customize->add_setting(
+		'netelec_settings[hero_bg_overlay]',
+		array(
+			'type'              => 'option',
+			'default'           => $defaults['hero_bg_overlay'],
+			'sanitize_callback' => 'absint',
+			'transport'         => 'refresh',
+		)
+	);
+	$wp_customize->add_control(
+		'netelec_settings[hero_bg_overlay]',
+		array(
+			'label'       => 'شدت پوشش تیره روی تصویر (۰ تا ۹۵)',
+			'description' => 'عدد بیشتر تصویر را تیره‌تر می‌کند تا متن هیرو خواناتر باشد.',
+			'section'     => 'netelec_hero',
+			'type'        => 'number',
+			'input_attrs' => array( 'min' => 0, 'max' => 95, 'step' => 5 ),
 		)
 	);
 

@@ -34,6 +34,20 @@ export function useCategoryTree(): CategoryTree {
   }, [data, isLoading])
 }
 
+/**
+ * Top-level categories in the order chosen in the theme settings panel.
+ * Slugs the owner has not listed keep their default order at the end.
+ */
+export function orderedParents(parents: StoreCategory[], slugs?: string[]): StoreCategory[] {
+  if (!slugs?.length) return parents
+  const bySlug = new Map(parents.map((parent) => [parent.slug, parent]))
+  const ordered = slugs.map((slug) => bySlug.get(slug)).filter((parent): parent is StoreCategory => Boolean(parent))
+  parents.forEach((parent) => {
+    if (!ordered.includes(parent)) ordered.push(parent)
+  })
+  return ordered
+}
+
 /** Ids of a category and all of its descendants. */
 export function categoryBranch(tree: CategoryTree, category?: StoreCategory): number[] {
   if (!category) return []

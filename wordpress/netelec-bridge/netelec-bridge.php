@@ -54,8 +54,11 @@ function netelec_bridge_settings() {
 	$phone   = get_option( 'netelec_phone' );
 	$email   = get_option( 'netelec_email' );
 	$address = trim( get_option( 'woocommerce_store_address', '' ) . ' ' . get_option( 'woocommerce_store_city', '' ) );
-	$hero_bg = 0;
-	$brands  = array();
+	$hero_bg       = 0;
+	$hero_position = 'center';
+	$hero_overlay  = 65;
+	$shop_cats     = array();
+	$brands        = array();
 
 	if ( function_exists( 'netelec_opt' ) ) {
 		$phone   = netelec_opt( 'phone' ) ? netelec_opt( 'phone' ) : $phone;
@@ -63,18 +66,39 @@ function netelec_bridge_settings() {
 		$address = netelec_opt( 'footer_address' ) ? netelec_opt( 'footer_address' ) : $address;
 
 		// Hero background and brand tiles are edited in the theme settings panel.
-		$hero_bg = (int) netelec_opt( 'hero_bg_id' );
+		$hero_bg       = (int) netelec_opt( 'hero_bg_id' );
+		$hero_position = (string) netelec_opt( 'hero_bg_position' );
+		$hero_overlay  = (int) netelec_opt( 'hero_bg_overlay' );
+
+		$shop_cats = array_values(
+			array_filter(
+				array_map( 'sanitize_title', explode( ',', (string) netelec_opt( 'shop_category_slugs' ) ) )
+			)
+		);
+
+		$brand_rows = array();
 		for ( $i = 1; $i <= 6; $i++ ) {
 			$brand_name = trim( (string) netelec_opt( 'brand_' . $i . '_name' ) );
-			if ( '' === $brand_name ) {
+			if ( '' === $brand_name || ! (int) netelec_opt( 'brand_' . $i . '_enabled' ) ) {
 				continue;
 			}
-			$image_id = (int) netelec_opt( 'brand_' . $i . '_image' );
-			$brands[] = array(
+			$image_id     = (int) netelec_opt( 'brand_' . $i . '_image' );
+			$brand_rows[] = array(
+				'order' => (int) netelec_opt( 'brand_' . $i . '_order' ),
 				'name'  => $brand_name,
 				'image' => $image_id ? (string) wp_get_attachment_image_url( $image_id, 'medium' ) : '',
 				'url'   => trim( (string) netelec_opt( 'brand_' . $i . '_url' ) ),
 			);
+		}
+		usort(
+			$brand_rows,
+			function ( $a, $b ) {
+				return $a['order'] - $b['order'];
+			}
+		);
+		foreach ( $brand_rows as $row ) {
+			unset( $row['order'] );
+			$brands[] = $row;
 		}
 	}
 
@@ -92,6 +116,9 @@ function netelec_bridge_settings() {
 		'postsPerPage' => (int) get_option( 'posts_per_page', 10 ),
 		'paymentGatewaysConfigured' => netelec_bridge_payment_methods_count() > 0,
 		'heroBg'      => $hero_bg ? (string) wp_get_attachment_image_url( $hero_bg, 'full' ) : '',
+		'heroBgPosition' => in_array( $hero_position, array( 'center', 'top', 'bottom', 'left', 'right' ), true ) ? $hero_position : 'center',
+		'heroBgOverlay'  => max( 0, min( 95, $hero_overlay ) ),
+		'shopCategories' => $shop_cats,
 		'brands'      => $brands,
 	);
 }
@@ -363,6 +390,12 @@ function netelec_bridge_register_routes() {
 	register_rest_route( $ns, '/reviews', array(
 		'methods'             => WP_REST_Server::READABLE,
 		'callback'            => 'netelec_bridge_reviews',
+		'permission_callback' => '__return_true',
+	) );
+
+	register_rest_route( $ns, '/featured-reviews', array(
+		'methods'             => WP_REST_Server::READABLE,
+		'callback'            => 'netelec_bridge_featured_reviews',
 		'permission_callback' => '__return_true',
 	) );
 
@@ -938,6 +971,52 @@ function netelec_bridge_reviews( $request ) {
 		'reviews' => $reviews,
 		'count'   => count( $reviews ),
 		'average' => $rated ? round( $sum / $rated, 1 ) : 0,
+	) );
+}
+
+/**
+ * Latest approved product reviews across the catalog.
+ *
+ * Used by the homepage testimonial strip so it shows real, published
+ * WooCommerce reviews instead of hand-written copy.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response
+ */
+function netelec_bridge_featured_reviews( $request ) {
+	$limit = (int) $request['per_page'];
+	$limit = $limit > 0 ? min( 12, $limit ) : 3;
+
+	$comments = get_comments( array(
+		'post_type' => 'product',
+		'status'    => 'approve',
+		'type'      => 'review',
+		'number'    => $limit,
+		'orderby'   => 'comment_date_gmt',
+		'order'     => 'DESC',
+	) );
+
+	$reviews = array();
+	foreach ( $comments as $comment ) {
+		$product = function_exists( 'wc_get_product' ) ? wc_get_product( $comment->comment_post_ID ) : null;
+		if ( ! $product ) {
+			continue;
+		}
+		$reviews[] = array(
+			'id'          => (int) $comment->comment_ID,
+			'author'      => $comment->comment_author,
+			'date'        => mysql2date( 'c', $comment->comment_date_gmt, false ),
+			'content'     => wp_strip_all_tags( $comment->comment_content ),
+			'rating'      => (int) get_comment_meta( $comment->comment_ID, 'rating', true ),
+			'productId'   => (int) $product->get_id(),
+			'productName' => $product->get_name(),
+			'productSlug' => $product->get_slug(),
+		);
+	}
+
+	return rest_ensure_response( array(
+		'reviews' => $reviews,
+		'count'   => count( $reviews ),
 	) );
 }
 
