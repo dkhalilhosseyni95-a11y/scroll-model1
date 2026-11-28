@@ -255,8 +255,14 @@
     }
 
     event.preventDefault();
+
+    var originalHtml = add.innerHTML;
     add.disabled = true;
-    add.textContent = 'در حال افزودن…';
+    add.classList.add('is-loading');
+
+    var label = add.querySelector('span');
+
+    if (label) { label.textContent = 'در حال افزودن…'; }
 
     addToCart(add.getAttribute('data-moon-add'))
       .then(function (result) {
@@ -269,8 +275,12 @@
         openPanel('cart');
       })
       .catch(function () {
+        /* restore the card button so the visitor can retry */
+      })
+      .then(function () {
+        add.innerHTML = originalHtml;
         add.disabled = false;
-        add.textContent = 'افزودن به سبد';
+        add.classList.remove('is-loading');
       });
   });
 

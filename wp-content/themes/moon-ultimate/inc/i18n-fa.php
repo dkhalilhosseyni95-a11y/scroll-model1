@@ -99,6 +99,8 @@ function moon_woo_fa_strings() {
 		'Sale!'                                  => 'حراج!',
 		'Out of stock'                           => 'ناموجود',
 		'In stock'                               => 'موجود',
+		'%s in stock'                            => '%s عدد موجود',
+		'%s available'                           => '%s عدد موجود',
 		'Showing the single result'              => 'نمایش یک نتیجه',
 		'Default sorting'                        => 'مرتب‌سازی پیش‌فرض',
 		'Sort by popularity'                     => 'محبوب‌ترین',

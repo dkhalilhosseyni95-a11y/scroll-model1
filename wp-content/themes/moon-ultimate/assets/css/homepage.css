@@ -272,16 +272,12 @@ html[dir="ltr"] .moon-hero__shade {
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
   }
-
-  .moon-cats__item:nth-child(2) {
-    margin-top: 6rem;
-  }
 }
 
 .moon-cats__card {
   position: relative;
   display: block;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   background: var(--overlay);
   color: var(--on-overlay);
@@ -1545,13 +1541,12 @@ html[dir="ltr"] .moon-hero__shade {
 .moon-hero__slide .moon-hero__actions { flex-wrap:wrap; }
 .moon-cats { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .moon-cats__item { min-width:0; }
-.moon-cats__card { min-height:100%; }
+.moon-cats__card { min-height:0; }
 @media (min-width:1200px) { .moon-cats { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:767px) {
   .moon-cats { display:flex; gap:.8rem; overflow-x:auto; overflow-y:hidden; padding:0 1rem 1rem; margin-inline:-.25rem; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
   .moon-cats::-webkit-scrollbar { display:none; }
   .moon-cats__item { flex:0 0 min(72vw,18rem); scroll-snap-align:start; }
-  .moon-cats__card { min-height:22rem; }
 }
 @media (prefers-reduced-motion:reduce) {
   .moon-hero__slide,.moon-hero__slide .moon-hero__media,.moon-hero__slide .moon-hero__copy { transition:none!important; }

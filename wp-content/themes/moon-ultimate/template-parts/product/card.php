@@ -104,7 +104,7 @@ if ( $card_cfg['stock'] && $card['product'] instanceof WC_Product ) {
 				<?php if ( $card['hover'] ) : ?>data-default="<?php echo esc_url( $card['image'] ); ?>"<?php endif; ?>
 				alt="<?php echo esc_attr( $card['name'] ); ?>"
 				width="900"
-				height="1200"
+				height="900"
 				loading="lazy"
 				decoding="async"
 			>
@@ -114,7 +114,7 @@ if ( $card_cfg['stock'] && $card['product'] instanceof WC_Product ) {
 					src="<?php echo esc_url( $card['hover'] ); ?>"
 					alt=""
 					width="900"
-					height="1200"
+					height="900"
 					loading="lazy"
 					decoding="async"
 				>

@@ -55,7 +55,7 @@
 
 /* ---- Modern: taller image, price on its own line --------------------- */
 .moon-cards-modern .moon-card__media {
-	aspect-ratio: 3 / 4;
+	aspect-ratio: 1 / 1;
 }
 
 .moon-cards-modern .moon-card__body {

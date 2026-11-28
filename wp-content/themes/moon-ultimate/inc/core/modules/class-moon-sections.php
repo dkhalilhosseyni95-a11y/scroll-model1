@@ -116,12 +116,6 @@ class Moon_Sections {
 				'legacy' => 'journal',
 				'fields' => array(),
 			),
-			'seo_intro'    => array(
-				'label'  => 'محتوای سئو',
-				'desc'   => 'متن پایانی صفحه اصلی برای معرفی فروشگاه و راهنمای خرید.',
-				'legacy' => 'seo-intro',
-				'fields' => array(),
-			),
 			'campaign'     => array(
 				'label'  => 'کمپین',
 				'desc'   => 'بخش تصویری تمام‌عرض با پارالاکس.',
@@ -383,7 +377,7 @@ class Moon_Sections {
 	public static function default_rows() {
 		$rows = array();
 
-		foreach ( array( 'hero', 'features', 'categories', 'rack', 'studio', 'products', 'sale_products', 'campaign', 'story', 'scrollstory', 'testimonials', 'journal', 'seo_intro' ) as $type ) {
+		foreach ( array( 'hero', 'features', 'categories', 'rack', 'studio', 'products', 'sale_products', 'campaign', 'story', 'scrollstory', 'testimonials', 'journal' ) as $type ) {
 			$rows[] = array(
 				'id'      => $type,
 				'type'    => $type,
@@ -433,9 +427,11 @@ class Moon_Sections {
 				$rows[] = array( 'id' => 'journal', 'type' => 'journal', 'enabled' => 1, 'options' => array() );
 				$types[] = 'journal';
 			}
-			if ( ! in_array( 'seo_intro', $types, true ) && count( $rows ) < self::MAX_ROWS ) {
-				$rows[] = array( 'id' => 'seo_intro', 'type' => 'seo_intro', 'enabled' => 1, 'options' => array() );
-			}
+			// The trailing "more about the store" block was removed from the
+			// storefront; drop any row saved by an older version.
+			$rows = array_values( array_filter( $rows, function ( $row ) {
+				return 'seo_intro' !== $row['type'];
+			} ) );
 		}
 
 		update_option( 'moon_sections', self::sanitize_rows( $rows ) );
@@ -735,7 +731,7 @@ class Moon_Sections {
 		$rows = $preview ? self::draft_rows() : self::published_rows();
 
 		return array_values( array_filter( $rows, function ( $row ) {
-			return ! empty( $row['enabled'] );
+			return ! empty( $row['enabled'] ) && 'seo_intro' !== $row['type'];
 		} ) );
 	}
 

@@ -1,14 +1,16 @@
 <?php
 /**
- * Categories section: collection cards managed in the MOON panel.
+ * Categories section: cards built from the real WooCommerce category tree.
+ *
+ * Every card comes from a published, non-empty top-level `product_cat` term, so
+ * a category added in WooCommerce shows up here without editing the theme.
  *
  * @package Moon_Theme
  */
 
-
 defined( 'ABSPATH' ) || exit;
 
-$moon_cats = moon_rows( 'cats_items', moon_default_category_cards() );
+$moon_cats = moon_woo_category_cards( (int) moon_opt( 'cats_limit', 6 ) );
 
 if ( empty( $moon_cats ) ) {
 	return;
@@ -22,34 +24,34 @@ if ( empty( $moon_cats ) ) {
 	</header>
 	<?php foreach ( $moon_cats as $index => $cat ) : ?>
 		<?php
-		$moon_url = moon_link( isset( $cat['url'] ) ? $cat['url'] : '', moon_shop_url() );
-		$moon_alt = isset( $cat['label'] ) ? $cat['label'] : '';
-		$moon_meta = trim( ( isset( $cat['label'] ) ? $cat['label'] : '' ) . ' — ' . ( isset( $cat['note'] ) ? $cat['note'] : '' ), ' —' );
+		$moon_url  = $cat['url'];
+		$moon_alt  = $cat['label'];
+		$moon_meta = trim( $cat['label'] . ( $cat['note'] ? ' — ' . $cat['note'] : '' ) );
+		$moon_src  = moon_category_image_url( $cat['term_id'], 'moon-card' );
 		?>
 		<div class="moon-cats__item moon-reveal" style="transition-delay: <?php echo esc_attr( $index * 0.15 ); ?>s;">
 			<a class="moon-cats__card" href="<?php echo esc_url( $moon_url ); ?>">
-				<?php
-				$moon_cat_image = isset( $cat['image'] ) ? absint( $cat['image'] ) : 0;
-				$moon_cat_mobile = isset( $cat['mobile_image'] ) ? absint( $cat['mobile_image'] ) : 0;
-				if ( $moon_cat_image ) {
-					if ( $moon_cat_mobile && wp_get_attachment_image_url( $moon_cat_mobile, 'full' ) ) {
-						echo '<picture class="moon-cats__picture"><source media="(max-width: 767px)" srcset="' . esc_url( wp_get_attachment_image_url( $moon_cat_mobile, 'full' ) ) . '">';
-					}
-					echo wp_get_attachment_image( $moon_cat_image, 'moon-card', false, array( 'class' => 'moon-cats__image', 'alt' => $moon_alt, 'width' => 896, 'height' => 1200, 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					if ( $moon_cat_mobile && wp_get_attachment_image_url( $moon_cat_mobile, 'full' ) ) { echo '</picture>'; }
-				} else {
-					moon_image_from_id( 0, isset( $cat['file'] ) ? $cat['file'] : 'women.jpg', 'moon-card', array( 'class' => 'moon-cats__image', 'alt' => $moon_alt, 'width' => 896, 'height' => 1200 ) );
-				}
-				?>
+				<?php if ( $moon_src ) : ?>
+					<img
+						class="moon-cats__image"
+						src="<?php echo esc_url( $moon_src ); ?>"
+						alt="<?php echo esc_attr( $moon_alt ); ?>"
+						width="900"
+						height="900"
+						loading="lazy"
+						decoding="async"
+					>
+				<?php else : ?>
+					<span class="moon-cats__image moon-cats__image--empty" aria-hidden="true"></span>
+				<?php endif; ?>
 				<span class="moon-cats__shade" aria-hidden="true"></span>
-				<span class="moon-cats__issue">
-					<span class="moon-eyebrow" dir="ltr"><?php echo esc_html( 'Issue 0' . ( $index + 1 ) ); ?></span>
-					<span class="moon-eyebrow" dir="ltr">AW26</span>
-				</span>
 				<span class="moon-cats__foot">
 					<span>
-						<span class="moon-cats__word" dir="ltr"><?php echo esc_html( isset( $cat['en'] ) ? $cat['en'] : '' ); ?></span>
+						<span class="moon-cats__word" dir="ltr"><?php echo esc_html( $cat['en'] ); ?></span>
 						<span class="moon-cats__meta"><?php echo esc_html( $moon_meta ); ?></span>
+						<?php if ( $cat['count'] ) : ?>
+							<span class="moon-cats__count"><?php echo esc_html( sprintf( /* translators: %s: product count. */ __( '%s محصول', 'moon-theme' ), moon_fa_digits( number_format_i18n( $cat['count'] ) ) ) ); ?></span>
+						<?php endif; ?>
 					</span>
 					<span class="moon-cats__arrow" aria-hidden="true"><?php moon_the_icon( 'arrow-up-left', 18 ); ?></span>
 				</span>

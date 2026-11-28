@@ -29,6 +29,32 @@ function moon_woocommerce_setup() {
 }
 add_action( 'after_setup_theme', 'moon_woocommerce_setup' );
 
+/**
+ * Product thumbnails are square (1:1) so every card has identical dimensions.
+ *
+ * @param string $cropping Current cropping setting.
+ * @return string
+ */
+function moon_woo_square_thumbnail_cropping( $cropping ) {
+	return '1:1';
+}
+add_filter( 'woocommerce_thumbnail_cropping', 'moon_woo_square_thumbnail_cropping' );
+
+/**
+ * Square dimensions for the generated WooCommerce thumbnail.
+ *
+ * @param array $size Image size.
+ * @return array
+ */
+function moon_woo_square_thumbnail_size( $size ) {
+	$size['width']  = 600;
+	$size['height'] = 600;
+	$size['crop']   = true;
+
+	return $size;
+}
+add_filter( 'woocommerce_get_image_size_thumbnail', 'moon_woo_square_thumbnail_size' );
+
 if ( ! moon_is_woo() ) {
 	return;
 }

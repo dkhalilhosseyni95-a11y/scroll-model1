@@ -142,7 +142,7 @@ $moon_option_field = function ( $field, $value, $name ) {
 							'hero' => 'hero', 'categories' => 'cats', 'rack' => 'rack', 'studio' => 'studio',
 							'products' => 'products', 'campaign' => 'campaign', 'story' => 'story',
 							'scrollstory' => 'chapters', 'testimonials' => 'voices',
-							'journal' => 'journal', 'seo_intro' => 'seo_content',
+							'journal' => 'journal',
 						);
 						if ( isset( $moon_setting_tabs[ $moon_type ] ) ) :
 						?>

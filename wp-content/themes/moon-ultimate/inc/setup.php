@@ -28,7 +28,8 @@ function moon_setup() {
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'editor-styles' );
 
-	add_image_size( 'moon-card', 900, 1200, true );
+	// Square crop: product and category cards are 1:1 everywhere.
+	add_image_size( 'moon-card', 900, 900, true );
 	add_image_size( 'moon-wide', 1920, 1088, true );
 	add_image_size( 'moon-thumb', 240, 320, true );
 

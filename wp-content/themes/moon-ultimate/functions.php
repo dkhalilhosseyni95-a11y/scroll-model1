@@ -26,7 +26,7 @@ add_action( 'init', function() { remove_action( 'wp_head', 'wp_site_icon', 99 );
 add_action( 'wp_head', 'moon_transparent_favicon', 1 );
 
 if ( ! defined( 'MOON_THEME_VERSION' ) ) {
-	define( 'MOON_THEME_VERSION', '4.1.0' );
+	define( 'MOON_THEME_VERSION', '4.2.1' );
 }
 if ( ! defined( 'MOON_THEME_DIR' ) ) {
 	define( 'MOON_THEME_DIR', get_template_directory() );

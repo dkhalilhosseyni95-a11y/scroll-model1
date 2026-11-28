@@ -16,14 +16,6 @@
 <?php get_template_part( 'template-parts/footer/site-footer' ); ?>
 <?php endif; ?>
 <?php
-// Homepage SEO content belongs after the visual footer, as a compact,
-// crawlable disclosure with real internal links rather than another main
-// content section.
-if ( is_front_page() ) {
-	get_template_part( 'template-parts/homepage/seo-intro' );
-}
-?>
-<?php
 /*
  * Quick view and the size guide dialog are only printed where their stylesheet
  * is loaded; on other screens they would fall out of the page flow and show up

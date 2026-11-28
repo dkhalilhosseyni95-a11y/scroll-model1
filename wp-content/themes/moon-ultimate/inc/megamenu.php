@@ -25,15 +25,124 @@ function moon_mega_defaults() {
 }
 
 /**
+ * Mega menu items built from the real WooCommerce category tree.
+ *
+ * Top-level categories become the rail; their children become columns and the
+ * grandchildren become the links inside each column. Nothing is hard-coded, so
+ * a category created in WooCommerce appears here on the next page load.
+ *
+ * @return array
+ */
+function moon_mega_term_items() {
+	if ( ! taxonomy_exists( 'product_cat' ) ) {
+		return array();
+	}
+
+	$exclude = array( (int) get_option( 'default_product_cat' ) );
+
+	$parents = get_terms( array(
+		'taxonomy'   => 'product_cat',
+		'parent'     => 0,
+		'hide_empty' => false,
+		'exclude'    => $exclude,
+		'orderby'    => 'menu_order',
+		'order'      => 'ASC',
+		'number'     => 20,
+	) );
+
+	if ( is_wp_error( $parents ) ) {
+		return array();
+	}
+
+	$items = array();
+
+	foreach ( $parents as $parent ) {
+		$parent_url = get_term_link( $parent );
+
+		if ( is_wp_error( $parent_url ) ) {
+			continue;
+		}
+
+		$item = array(
+			'title'  => $parent->name,
+			'url'    => $parent_url,
+			'image'  => (int) get_term_meta( $parent->term_id, 'thumbnail_id', true ),
+			'cols'   => array(),
+			'banner' => array( 'image' => 0, 'url' => '', 'title' => '' ),
+		);
+
+		$children = get_terms( array(
+			'taxonomy'   => 'product_cat',
+			'parent'     => $parent->term_id,
+			'hide_empty' => false,
+			'orderby'    => 'menu_order',
+			'order'      => 'ASC',
+			'number'     => 8,
+		) );
+
+		if ( ! is_wp_error( $children ) ) {
+			foreach ( $children as $child ) {
+				$child_url = get_term_link( $child );
+
+				if ( is_wp_error( $child_url ) ) {
+					continue;
+				}
+
+				$links = array();
+				$grand = get_terms( array(
+					'taxonomy'   => 'product_cat',
+					'parent'     => $child->term_id,
+					'hide_empty' => false,
+					'orderby'    => 'menu_order',
+					'order'      => 'ASC',
+					'number'     => 30,
+				) );
+
+				if ( ! is_wp_error( $grand ) ) {
+					foreach ( $grand as $leaf ) {
+						$leaf_url = get_term_link( $leaf );
+
+						if ( is_wp_error( $leaf_url ) ) {
+							continue;
+						}
+
+						$links[] = array(
+							'title' => $leaf->name,
+							'url'   => $leaf_url,
+							'image' => (int) get_term_meta( $leaf->term_id, 'thumbnail_id', true ),
+						);
+					}
+				}
+
+				$item['cols'][] = array(
+					'title' => $child->name,
+					'url'   => $child_url,
+					'links' => $links,
+				);
+			}
+		}
+
+		$items[] = $item;
+	}
+
+	return $items;
+}
+
+/**
  * Saved data merged with defaults.
+ *
+ * Items always come from WooCommerce; only the on/off state and the button
+ * label are saved in the option.
  *
  * @return array
  */
 function moon_mega_get() {
 	$data = get_option( 'moon_megamenu', array() );
 	$data = is_array( $data ) ? $data : array();
+	$data = wp_parse_args( $data, moon_mega_defaults() );
+	$data['items'] = moon_mega_term_items();
 
-	return wp_parse_args( $data, moon_mega_defaults() );
+	return $data;
 }
 
 /**
@@ -177,34 +286,9 @@ function moon_mega_category_tree( $parent = 0, $depth = 0 ) {
  * @param string $hook Hook suffix.
  */
 function moon_mega_admin_assets( $hook ) {
-	if ( false === strpos( (string) $hook, 'moon-megamenu' ) ) {
-		return;
-	}
-
-	wp_enqueue_media();
-	wp_enqueue_script( 'jquery-ui-sortable' );
-	wp_enqueue_style( 'moon-mega-admin', MOON_THEME_URI . '/assets/admin/megamenu-admin.css', array(), MOON_THEME_VERSION );
-	wp_enqueue_script( 'moon-mega-admin', MOON_THEME_URI . '/assets/admin/megamenu-admin.js', array( 'jquery', 'jquery-ui-sortable' ), MOON_THEME_VERSION, true );
-
-	$data = moon_mega_get();
-
-	foreach ( $data['items'] as &$item ) {
-		$item['imageUrl']           = $item['image'] ? wp_get_attachment_image_url( $item['image'], 'thumbnail' ) : '';
-		$item['banner']['imageUrl'] = $item['banner']['image'] ? wp_get_attachment_image_url( $item['banner']['image'], 'medium' ) : '';
-
-		foreach ( $item['cols'] as &$col ) {
-			foreach ( $col['links'] as &$link ) {
-				$link['imageUrl'] = $link['image'] ? wp_get_attachment_image_url( $link['image'], 'thumbnail' ) : '';
-			}
-		}
-		unset( $col, $link );
-	}
-	unset( $item );
-
-	wp_localize_script( 'moon-mega-admin', 'MOON_MEGA', array(
-		'data' => $data,
-		'tree' => moon_mega_category_tree(),
-	) );
+	// The menu is generated from WooCommerce categories, so the drag-and-drop
+	// builder assets are no longer loaded on the settings screen.
+	unset( $hook );
 }
 add_action( 'admin_enqueue_scripts', 'moon_mega_admin_assets' );
 
@@ -223,27 +307,47 @@ function moon_mega_admin_page() {
 		<?php if ( 'saved' === $notice ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'مگامنو ذخیره شد.', 'moon-theme' ); ?></p></div>
 		<?php endif; ?>
-		<p class="description"><?php esc_html_e( 'دسته‌های اصلی را در ستون راست و محتوای هر دسته را (ستون‌ها، لینک‌ها و بنر) در ستون چپ بسازید؛ مثل منوی دسته‌بندی دیجی‌کالا. می‌توانید با دکمه «پر کردن از دسته ووکامرس» ساختار را خودکار بسازید. شورت‌کد [moon_megamenu] همین منو را در هر صفحه‌ای نمایش می‌دهد.', 'moon-theme' ); ?></p>
+		<p class="description"><?php esc_html_e( 'ساختار مگامنو به‌صورت خودکار از دسته‌بندی‌های واقعی ووکامرس ساخته می‌شود: دسته‌های اصلی در ستون راست، زیردسته‌ها به‌عنوان ستون و زیرمجموعه‌ها به‌عنوان لینک. برای تغییر ساختار، دسته‌بندی‌ها را در ووکامرس ویرایش کنید؛ نیازی به ویرایش کد یا منوی دستی نیست. شورت‌کد [moon_megamenu] همین منو را در هر صفحه‌ای نمایش می‌دهد.', 'moon-theme' ); ?></p>
+
+		<?php $moon_data = moon_mega_get(); ?>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="moon-mega-form">
 			<input type="hidden" name="action" value="moon_mega_save">
 			<?php wp_nonce_field( 'moon_mega_save', 'moon_mega_nonce' ); ?>
-			<textarea name="moon_mega_json" id="moon-mega-json" hidden></textarea>
 
-			<div class="moon-mega-admin__top">
-				<label><input type="checkbox" id="moon-mega-enabled"> <?php esc_html_e( 'فعال‌سازی مگامنو در هدر و موبایل', 'moon-theme' ); ?></label>
-				<label><?php esc_html_e( 'عنوان دکمه هدر', 'moon-theme' ); ?> <input type="text" id="moon-mega-label" class="regular-text"></label>
-				<button type="button" class="button" id="moon-mega-fill-all"><?php esc_html_e( 'ساخت خودکار از تمام دسته‌های ووکامرس', 'moon-theme' ); ?></button>
-			</div>
+			<p class="moon-mega-admin__top">
+				<label><input type="checkbox" name="moon_mega_enabled" value="1" <?php checked( ! empty( $moon_data['enabled'] ) ); ?>> <?php esc_html_e( 'فعال‌سازی مگامنو در هدر و موبایل', 'moon-theme' ); ?></label>
+				<label><?php esc_html_e( 'عنوان دکمه هدر', 'moon-theme' ); ?> <input type="text" name="moon_mega_label" class="regular-text" value="<?php echo esc_attr( $moon_data['label'] ); ?>"></label>
+			</p>
 
-			<div class="moon-mega-admin__layout">
-				<ul class="moon-mega-admin__rail" id="moon-mega-rail"></ul>
-				<div class="moon-mega-admin__editor" id="moon-mega-editor"></div>
-			</div>
+			<?php if ( empty( $moon_data['items'] ) ) : ?>
+				<p><?php esc_html_e( 'هنوز دسته‌بندی‌ای در ووکامرس وجود ندارد. پس از ساخت دسته‌بندی، ساختار منو خودکار پر می‌شود.', 'moon-theme' ); ?></p>
+			<?php else : ?>
+				<table class="widefat striped">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'دسته اصلی', 'moon-theme' ); ?></th>
+							<th><?php esc_html_e( 'زیردسته‌ها', 'moon-theme' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $moon_data['items'] as $moon_item ) : ?>
+							<tr>
+								<td><?php echo esc_html( $moon_item['title'] ); ?></td>
+								<td>
+									<?php
+									$moon_cols = wp_list_pluck( $moon_item['cols'], 'title' );
+									echo esc_html( $moon_cols ? implode( '، ', $moon_cols ) : '—' );
+									?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php endif; ?>
 
 			<p>
-				<button type="button" class="button" id="moon-mega-add"><?php esc_html_e( '+ دسته اصلی جدید', 'moon-theme' ); ?></button>
-				<button type="submit" class="button button-primary"><?php esc_html_e( 'ذخیره مگامنو', 'moon-theme' ); ?></button>
+				<button type="submit" class="button button-primary"><?php esc_html_e( 'ذخیره تنظیمات مگامنو', 'moon-theme' ); ?></button>
 			</p>
 		</form>
 	</div>
@@ -264,8 +368,10 @@ function moon_mega_save() {
 		wp_die( esc_html__( 'درخواست نامعتبر است.', 'moon-theme' ), 403 );
 	}
 
-	$json = isset( $_POST['moon_mega_json'] ) ? wp_unslash( $_POST['moon_mega_json'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and sanitized field by field below.
-	$raw  = json_decode( (string) $json, true );
+	$raw = array(
+		'enabled' => empty( $_POST['moon_mega_enabled'] ) ? 0 : 1,
+		'label'   => isset( $_POST['moon_mega_label'] ) ? sanitize_text_field( wp_unslash( $_POST['moon_mega_label'] ) ) : '',
+	);
 
 	update_option( 'moon_megamenu', moon_mega_sanitize( $raw ), false );
 

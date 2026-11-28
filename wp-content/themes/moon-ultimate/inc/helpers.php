@@ -130,7 +130,7 @@ function moon_option_defaults() {
 		// Products.
 		'products_eyebrow'     => 'Latest — 03',
 		'products_title'       => 'تازه‌ترین‌های کالکشن',
-		'products_note'        => '* محصولات و قیمت‌ها نمایشی هستند.',
+		'products_note'        => '',
 		'products_source'      => 'recent',
 		'products_limit'       => 8,
 
@@ -245,30 +245,121 @@ function moon_rows( $key, $fallback = array() ) {
 }
 
 /**
- * Shipped collection cards for the homepage categories section.
+ * Latin label for a category card, derived from the real term slug.
  *
+ * @param string $slug Term slug.
+ * @return string
+ */
+function moon_latin_label( $slug ) {
+	return strtoupper( str_replace( array( '-', '_' ), ' ', (string) $slug ) );
+}
+
+/**
+ * Image URL for a product category: the term thumbnail first, then the first
+ * published product image, then the WooCommerce placeholder.
+ *
+ * @param int    $term_id Category term ID.
+ * @param string $size    Image size.
+ * @return string
+ */
+function moon_category_image_url( $term_id, $size = 'moon-card' ) {
+	$term_id = (int) $term_id;
+
+	if ( $term_id ) {
+		$thumb = (int) get_term_meta( $term_id, 'thumbnail_id', true );
+
+		if ( $thumb ) {
+			$url = wp_get_attachment_image_url( $thumb, $size );
+
+			if ( $url ) {
+				return $url;
+			}
+		}
+
+		$products = get_posts( array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'tax_query'      => array(
+				array(
+					'taxonomy' => 'product_cat',
+					'field'    => 'term_id',
+					'terms'    => $term_id,
+				),
+			),
+		) );
+
+		if ( $products ) {
+			$image_id = (int) get_post_thumbnail_id( (int) $products[0] );
+
+			if ( $image_id ) {
+				$url = wp_get_attachment_image_url( $image_id, $size );
+
+				if ( $url ) {
+					return $url;
+				}
+			}
+		}
+	}
+
+	return function_exists( 'wc_placeholder_img_src' ) ? wc_placeholder_img_src( $size ) : '';
+}
+
+/**
+ * Homepage collection cards built from the real WooCommerce category tree.
+ *
+ * @param int $limit Maximum number of top-level categories.
  * @return array
  */
-function moon_default_category_cards() {
-	$items = array(
-		array( 'slug' => 'women', 'en' => 'WOMEN', 'label' => 'پوشاک زنانه', 'note' => 'ابریشم، کتان، سکوت', 'file' => 'cat-women.jpg' ),
-		array( 'slug' => 'men', 'en' => 'MEN', 'label' => 'پوشاک مردانه', 'note' => 'پشم، چرم، تیرگی', 'file' => 'cat-men.jpg' ),
-		array( 'slug' => 'kids', 'en' => 'KIDS', 'label' => 'پوشاک بچگانه و نوجوان', 'note' => 'راحت و مقاوم', 'file' => 'cat-kids.jpg' ),
-		array( 'slug' => 'scarves', 'en' => 'SCARVES', 'label' => 'شال و روسری', 'note' => 'بافت نرم و رنگ خنثی', 'file' => 'cat-scarves.jpg' ),
-		array( 'slug' => 'socks', 'en' => 'SOCKS', 'label' => 'جوراب', 'note' => 'سادگیِ هر روز', 'file' => 'cat-socks.jpg' ),
-		array( 'slug' => 'accessories', 'en' => 'ACCESSORIES', 'label' => 'اکسسوری و لوازم جانبی', 'note' => 'جزئیات تعیین‌کننده', 'file' => 'cat-accessories.jpg' ),
-	);
+function moon_woo_category_cards( $limit = 6 ) {
+	if ( ! moon_is_woo() || ! taxonomy_exists( 'product_cat' ) ) {
+		return array();
+	}
+
+	$terms = get_terms( array(
+		'taxonomy'   => 'product_cat',
+		'parent'     => 0,
+		'hide_empty' => true,
+		'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
+		'orderby'    => 'menu_order',
+		'order'      => 'ASC',
+		'number'     => max( 1, (int) $limit ),
+	) );
+
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
+		return array();
+	}
+
 	$cards = array();
-	foreach ( $items as $item ) {
+
+	foreach ( $terms as $term ) {
+		$url = get_term_link( $term );
+
+		if ( is_wp_error( $url ) ) {
+			continue;
+		}
+
+		$note = wp_trim_words( wp_strip_all_tags( $term->description ), 8, '…' );
+
+		// Seeded descriptions often repeat the category name; keep the note clean.
+		if ( $note && 0 === strpos( $note, $term->name ) ) {
+			$note = trim( ltrim( substr( $note, strlen( $term->name ) ), " \t\n\r\0\x0B—–-:" ) );
+		}
+
 		$cards[] = array(
-			'en'    => $item['en'],
-			'label' => $item['label'],
-			'note'  => $item['note'],
-			'url'   => wp_make_link_relative( moon_product_cat_url( $item['slug'] ) ),
-			'image' => 0,
-			'file'  => $item['file'],
+			'term_id' => (int) $term->term_id,
+			'label'   => $term->name,
+			'en'      => moon_latin_label( $term->slug ),
+			'note'    => $note,
+			'count'   => (int) $term->count,
+			'url'     => $url,
+			'image'   => 0,
+			'file'    => '',
 		);
 	}
+
 	return $cards;
 }
 
@@ -288,24 +379,7 @@ function moon_default_product_category_descriptions() {
 	);
 }
 
-/**
- * Shipped customer quotes.
- *
- * @return array
- */
-function moon_default_quotes() {
-	$quotes = array();
 
-	for ( $i = 1; $i <= 3; $i++ ) {
-		$quotes[] = array(
-			'text' => moon_opt( 'quote' . $i . '_text' ),
-			'name' => moon_opt( 'quote' . $i . '_name' ),
-			'city' => moon_opt( 'quote' . $i . '_city' ),
-		);
-	}
-
-	return $quotes;
-}
 
 /**
  * Shipped scroll-story scenes.
@@ -604,58 +678,39 @@ function moon_image_from_id( $id, $fallback, $size = 'full', $attr = array(), $e
 }
 
 /**
- * Bundled default rack garments (mirrors the source project data).
+ * Rack garments taken from real, in-stock WooCommerce products.
  *
  * @return array
  */
 function moon_default_rack_items() {
-	return array(
-		array(
-			'id'     => 'coat',
-			'name'   => 'پالتو پشمی لونا',
-			'en'     => 'Luna Wool Coat',
-			'price'  => '۱۸٬۹۰۰٬۰۰۰ تومان',
-			'image'  => moon_asset( 'g-coat.webp' ),
-			'colors' => array( '#101010', '#5b4a3a', '#99958F' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 'hoodie',
-			'name'   => 'هودی اورسایز دون',
-			'en'     => 'Dune Hoodie',
-			'price'  => '۴٬۲۰۰٬۰۰۰ تومان',
-			'image'  => moon_asset( 'g-hoodie.webp' ),
-			'colors' => array( '#d8c9b0', '#101010', '#F5F1E9' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 'jacket',
-			'name'   => 'کاپشن چرم اکلیپس',
-			'en'     => 'Eclipse Leather',
-			'price'  => '۲۴٬۵۰۰٬۰۰۰ تومان',
-			'image'  => moon_asset( 'g-jacket.webp' ),
-			'colors' => array( '#101010', '#3b2a20' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 'shirt',
-			'name'   => 'پیراهن پاپلین نوا',
-			'en'     => 'Nova Poplin Shirt',
-			'price'  => '۲٬۸۰۰٬۰۰۰ تومان',
-			'image'  => moon_asset( 'g-shirt.webp' ),
-			'colors' => array( '#FFFFFF', '#cfd8e3', '#101010' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 'sweat',
-			'name'   => 'سویشرت کربن',
-			'en'     => 'Carbon Crewneck',
-			'price'  => '۳٬۶۰۰٬۰۰۰ تومان',
-			'image'  => moon_asset( 'g-sweat.webp' ),
-			'colors' => array( '#3a3a3a', '#d8c9b0' ),
-			'link'   => '',
-		),
-	);
+	if ( ! moon_is_woo() ) {
+		return array();
+	}
+
+	$products = wc_get_products( array(
+		'limit'        => 5,
+		'status'       => 'publish',
+		'orderby'      => 'date',
+		'order'        => 'DESC',
+		'stock_status' => 'instock',
+	) );
+
+	$items = array();
+
+	foreach ( $products as $product ) {
+		$items[] = array(
+			'id'         => 'p' . $product->get_id(),
+			'product_id' => $product->get_id(),
+			'name'       => $product->get_name(),
+			'en'         => strtoupper( str_replace( '-', ' ', $product->get_slug() ) ),
+			'price'      => $product->get_price_html(),
+			'image'      => wp_get_attachment_image_url( $product->get_image_id(), 'moon-card' ),
+			'colors'     => array(),
+			'link'       => get_permalink( $product->get_id() ),
+		);
+	}
+
+	return $items;
 }
 
 /**
@@ -664,48 +719,38 @@ function moon_default_rack_items() {
  * @return array
  */
 function moon_default_outfits() {
-	return array(
-		array(
-			'id'     => 1,
-			'name'   => 'هودی اورسایز مشکی',
-			'en'     => 'Midnight Hoodie',
-			'image'  => moon_asset( 'outfit-1.jpg' ),
-			'colors' => array( '#101010', '#FFFFFF' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 2,
-			'name'   => 'سویشرت بژ',
-			'en'     => 'Sand Crewneck',
-			'image'  => moon_asset( 'outfit-2.jpg' ),
-			'colors' => array( '#d8c9b0', '#101010' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 3,
-			'name'   => 'پیراهن سفید مینیمال',
-			'en'     => 'Pure White Shirt',
-			'image'  => moon_asset( 'outfit-3.jpg' ),
-			'colors' => array( '#FFFFFF', '#101010' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 4,
-			'name'   => 'کاپشن چرم مشکی',
-			'en'     => 'Black Leather',
-			'image'  => moon_asset( 'outfit-4.jpg' ),
-			'colors' => array( '#101010', '#F5F1E9' ),
-			'link'   => '',
-		),
-		array(
-			'id'     => 5,
-			'name'   => 'استایل لایه‌ای',
-			'en'     => 'Layered Casual',
-			'image'  => moon_asset( 'outfit-5.jpg' ),
-			'colors' => array( '#a68a6d', '#6b6b6b' ),
-			'link'   => '',
-		),
-	);
+	if ( ! moon_is_woo() ) {
+		return array();
+	}
+
+	$products = wc_get_products( array(
+		'limit'   => 5,
+		'status'  => 'publish',
+		'orderby' => 'date',
+		'order'   => 'DESC',
+	) );
+
+	$items = array();
+
+	foreach ( $products as $product ) {
+		$image = wp_get_attachment_image_url( $product->get_image_id(), 'moon-card' );
+
+		if ( ! $image ) {
+			continue;
+		}
+
+		$items[] = array(
+			'id'         => $product->get_id(),
+			'product_id' => $product->get_id(),
+			'name'       => $product->get_name(),
+			'en'         => strtoupper( str_replace( '-', ' ', $product->get_slug() ) ),
+			'image'      => $image,
+			'colors'     => array(),
+			'link'       => get_permalink( $product->get_id() ),
+		);
+	}
+
+	return $items;
 }
 
 /**
@@ -738,51 +783,7 @@ function moon_outfits() {
 	return moon_default_outfits();
 }
 
-/**
- * Bundled demo products used when WooCommerce is unavailable.
- *
- * @return array
- */
-function moon_demo_products() {
-	$products = array();
 
-	foreach ( moon_default_rack_items() as $item ) {
-		$products[] = array(
-			'name'  => $item['name'],
-			'en'    => $item['en'],
-			'price' => $item['price'],
-			'image' => $item['image'],
-			'url'   => '',
-			'id'    => 0,
-			'tag'   => 'hoodie' === $item['id'] ? '−۲۰٪' : ( 'coat' === $item['id'] ? 'جدید' : '' ),
-			'cover' => false,
-		);
-	}
-
-	$products[] = array(
-		'name'  => 'ست ابریشم آیوری',
-		'en'    => 'Ivory Silk Set',
-		'price' => '۹٬۸۰۰٬۰۰۰ تومان',
-		'image' => moon_asset( 'women.jpg' ),
-		'url'   => '',
-		'id'    => 0,
-		'tag'   => 'جدید',
-		'cover' => true,
-	);
-
-	$products[] = array(
-		'name'  => 'پالتو چارکول',
-		'en'    => 'Charcoal Overcoat',
-		'price' => '۱۶٬۴۰۰٬۰۰۰ تومان',
-		'image' => moon_asset( 'men.jpg' ),
-		'url'   => '',
-		'id'    => 0,
-		'tag'   => '',
-		'cover' => true,
-	);
-
-	return $products;
-}
 
 /**
  * Persian digits for prices and counters.
@@ -1028,10 +1029,9 @@ function moon_rack_items_view() {
 			$image = wp_get_attachment_image_url( $product->get_image_id(), 'moon-card' );
 		}
 
-		// Never print an empty src: fall back to a bundled garment cut-out.
+		// A rack slot without a real garment image would show a made-up photo.
 		if ( ! $image ) {
-			$fallbacks = array( 'g-coat.webp', 'g-hoodie.webp', 'g-jacket.webp', 'g-shirt.webp', 'g-sweat.webp' );
-			$image     = moon_asset( $fallbacks[ $index % count( $fallbacks ) ] );
+			continue;
 		}
 
 		$link    = '';
@@ -1088,10 +1088,9 @@ function moon_outfits_view() {
 			$image = wp_get_attachment_image_url( $product->get_image_id(), 'moon-card' );
 		}
 
-		// Never print an empty src: fall back to a bundled look photo.
+		// No real photo means no studio card; never substitute a made-up look.
 		if ( ! $image ) {
-			$fallbacks = array( 'outfit-1.jpg', 'outfit-2.jpg', 'outfit-3.jpg', 'outfit-4.jpg', 'outfit-5.jpg' );
-			$image     = moon_asset( $fallbacks[ $index % count( $fallbacks ) ] );
+			continue;
 		}
 
 		$colors = isset( $item['colors'] ) ? $item['colors'] : array();

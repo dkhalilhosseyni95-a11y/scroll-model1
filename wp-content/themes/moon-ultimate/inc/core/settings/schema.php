@@ -146,24 +146,12 @@ function moon_settings_schema() {
 				),
 				'cats'       => array(
 					'label'  => __( 'دسته‌بندی‌ها', 'moon-theme' ),
-					'desc'   => __( 'کارت‌های کالکشن. با «افزودن کارت» کارت تازه بسازید و با «حذف» کارت‌های اضافی را بردارید.', 'moon-theme' ),
+					'desc'   => __( 'کارت‌ها به‌صورت خودکار از دسته‌بندی‌های اصلی ووکامرس ساخته می‌شوند. نام، لینک، تصویر و تعداد محصول هر کارت از خود ووکامرس خوانده می‌شود؛ برای تغییر تصویر، تصویر دسته‌بندی را در ووکامرس تنظیم کنید.', 'moon-theme' ),
 					'fields' => array(
+						moon_field( 'cats_limit', 'تعداد کارت‌های نمایش‌داده‌شده', 'number', array( 'min' => 2, 'max' => 12, 'default' => 6 ) ),
 						moon_field( 'cats_image_fit', 'نحوه نمایش تصاویر دسکتاپ دسته‌بندی', 'select', array( 'options' => moon_fit_options(), 'default' => 'cover' ) ),
 						moon_field( 'cats_image_position', 'نقطه تمرکز تصاویر دسته‌بندی', 'select', array( 'options' => moon_position_options(), 'default' => 'center' ) ),
 						moon_field( 'cats_mobile_image_fit', 'نحوه نمایش تصاویر موبایل دسته‌بندی', 'select', array( 'options' => moon_fit_options(), 'default' => 'cover' ) ),
-						moon_field( 'cats_items', 'کارت‌های کالکشن', 'repeater', array(
-							'default' => moon_default_category_cards(),
-							'max'     => 10,
-							'fields'  => array(
-								array( 'key' => 'en', 'label' => 'عنوان انگلیسی', 'type' => 'text', 'ltr' => true ),
-								array( 'key' => 'label', 'label' => 'نام فارسی', 'type' => 'text' ),
-								array( 'key' => 'note', 'label' => 'زیرنویس', 'type' => 'text' ),
-								array( 'key' => 'url', 'label' => 'لینک', 'type' => 'url' ),
-								array( 'key' => 'image', 'label' => 'تصویر', 'type' => 'media' ),
-								array( 'key' => 'mobile_image', 'label' => 'تصویر موبایل (اختیاری)', 'type' => 'media' ),
-								array( 'key' => 'file', 'type' => 'hidden' ),
-							),
-						) ),
 					),
 				),
 				'rack'       => array(
@@ -260,17 +248,9 @@ function moon_settings_schema() {
 				),
 				'voices'     => array(
 					'label'  => __( 'نظرات', 'moon-theme' ),
-					'desc'   => __( 'نقل‌قول‌های مشتریان. هر نظر را می‌توانید ویرایش، اضافه یا حذف کنید.', 'moon-theme' ),
+					'desc'   => __( 'بخش نظرات صفحه اصلی فقط نظرات تأییدشده محصولات ووکامرس را نمایش می‌دهد. نظر تازه را از پیشخوان → دیدگاه‌ها تأیید کنید. اگر نظری تأیید نشده باشد، این بخش نمایش داده نمی‌شود.', 'moon-theme' ),
 					'fields' => array(
-						moon_field( 'quotes_items', 'نظرات مشتریان', 'repeater', array(
-							'default' => moon_default_quotes(),
-							'max'     => 12,
-							'fields'  => array(
-								array( 'key' => 'text', 'label' => 'متن نظر', 'type' => 'textarea' ),
-								array( 'key' => 'name', 'label' => 'نام', 'type' => 'text' ),
-								array( 'key' => 'city', 'label' => 'شهر', 'type' => 'text' ),
-							),
-						) ),
+						moon_field( 'voices_limit', 'تعداد نظرات نمایش‌داده‌شده', 'number', array( 'min' => 3, 'max' => 12, 'default' => 6 ) ),
 					),
 				),
 				'newsletter' => array(
