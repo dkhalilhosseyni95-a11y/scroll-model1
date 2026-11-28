@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NETELEC_VERSION', '2.4.0' );
+define( 'NETELEC_VERSION', '2.4.1' );
 define( 'NETELEC_DIR', get_template_directory() );
 define( 'NETELEC_URI', get_template_directory_uri() );
 

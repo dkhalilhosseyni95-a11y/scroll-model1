@@ -1105,10 +1105,9 @@ p.no-comments {
 
 /* --- account ------------------------------------------------------------ */
 .woocommerce-account .woocommerce {
-	display: grid;
-	grid-template-columns: 260px minmax(0, 1fr);
+	display: flex;
 	gap: 28px;
-	align-items: start;
+	align-items: flex-start;
 	padding-block: 30px;
 }
 
@@ -1122,6 +1121,8 @@ p.no-comments {
 .woocommerce-account .woocommerce-MyAccount-navigation {
 	width: 100%;
 	float: none;
+	flex: 0 0 260px;
+	max-width: 260px;
 	background: var(--nc-card);
 	border: 1px solid var(--nc-border);
 	border-radius: var(--nc-radius);
@@ -1195,6 +1196,8 @@ p.no-comments {
 .woocommerce-account .woocommerce-MyAccount-content {
 	width: 100%;
 	float: none;
+	flex: 1 1 auto;
+	min-width: 0;
 	background: var(--nc-card);
 	border: 1px solid var(--nc-border);
 	border-radius: var(--nc-radius);
@@ -1594,7 +1597,12 @@ p.no-comments {
 	}
 
 	.woocommerce-account .woocommerce {
-		grid-template-columns: 1fr;
+		flex-direction: column;
+	}
+
+	.woocommerce-account .woocommerce-MyAccount-navigation {
+		flex: 0 0 auto;
+		max-width: none;
 	}
 
 	.account-cards {

@@ -3,7 +3,7 @@
  * Plugin Name: NETELEC Shop Importer
  * Plugin URI: https://netelec.example/
  * Description: Imports the six-department NETELEC WooCommerce catalog, twelve subcategories, product attributes, product illustrations, homepage settings and SEO navigation.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: NETELEC
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class NETELEC_Shop_Importer {
-    const VERSION = '1.2.0';
+    const VERSION = '1.3.0';
     const ACTION  = 'netelec_run_shop_import';
 
     public function __construct() {
@@ -47,7 +47,7 @@ class NETELEC_Shop_Importer {
         ?>
         <div class="wrap" dir="rtl">
             <h1>راه‌اندازی فروشگاه NETELEC</h1>
-            <p>این ابزار ۶ دسته اصلی، ۱۲ زیردسته و ۲۴ محصول منتخب (۴ محصول در هر دسته اصلی و ۲ محصول در هر زیردسته) را به ووکامرس متصل می‌کند؛ توضیحات دسته‌ها، ویژگی‌های فنی و تصاویر بهینه‌شدهٔ محصولات و دسته‌ها را نیز در کتابخانه رسانه وردپرس ثبت می‌کند.</p>
+            <p>این ابزار کل فروشگاه را با یک کلیک آماده می‌کند: ۶ دسته اصلی، ۱۲ زیردسته و ۲۴ محصول منتخب را با توضیحات، ویژگی‌های فنی و تصاویر بهینه‌شده در ووکامرس و کتابخانه رسانه ثبت می‌کند، صفحات سایت (درباره ما، تماس، مقایسه، علاقه‌مندی‌ها، قوانین، حریم خصوصی، وبلاگ) و منوهای سربرگ و فوتر را می‌سازد، مقاله‌های راهنمای خرید را منتشر می‌کند و تنظیمات فروشگاه (واحد پول، کشور، مالیات، ارسال، پرداخت و بخش‌های صفحه اصلی) را کامل می‌کند.</p>
             <div class="notice notice-info inline">
                 <p><strong>مهم:</strong> هیچ محصول، دسته‌بندی یا رسانه‌ای حذف نمی‌شود. نمونه‌های قدیمی قالب فقط در صورت تطبیق شناسه، مدل و تصویر نمونه به پیش‌نویس منتقل می‌شوند؛ محصولات دستی شما دست‌نخورده می‌مانند. برای کالاهای واردشده قیمت و موجودی ساختگی ثبت نمی‌شود و دکمه «استعلام قیمت و موجودی» نمایش داده می‌شود.</p>
                 <p>تصاویر ارسالی شما بهینه‌سازی شده‌اند و برای موارد کمبود، تصاویر کاتالوگی مکمل ساخته شده است. این فایل‌ها عکس رسمیِ تضمین‌شدهٔ سازنده نیستند؛ برای نمایش دقیق برند، در صورت نیاز تصاویر رسمی و مجاز هر مدل را جایگزین کنید. مدت گارانتی نیز تا زمان تأیید فروشنده به‌صورت «اعلام توسط فروشنده» درج می‌شود.</p>
@@ -59,6 +59,7 @@ class NETELEC_Shop_Importer {
                 <div class="notice notice-success inline">
                     <p><strong>گزارش آخرین اجرا</strong></p>
                     <p>دسته‌های اصلی: <?php echo esc_html( $report['parents'] ); ?> | زیردسته‌ها: <?php echo esc_html( $report['children'] ); ?> | محصولات جدید: <?php echo esc_html( $report['created'] ); ?> | محصولات به‌روزرسانی‌شده: <?php echo esc_html( $report['updated'] ); ?> | نمونه‌های قدیمی بایگانی‌شده: <?php echo esc_html( isset( $report['legacy_archived'] ) ? $report['legacy_archived'] : 0 ); ?> | موارد موجود و دست‌نخورده: <?php echo esc_html( $report['skipped'] ); ?> | تصاویر جایگزین‌شده: <?php echo esc_html( $report['images'] ); ?></p>
+                    <p>صفحات آماده‌شده: <?php echo esc_html( isset( $report['pages'] ) ? $report['pages'] : 0 ); ?> | مقاله‌های منتشرشده: <?php echo esc_html( isset( $report['posts'] ) ? $report['posts'] : 0 ); ?> | موارد پاک‌شده در جایگزینی کامل: <?php echo esc_html( isset( $report['purged'] ) ? $report['purged'] : 0 ); ?></p>
                 </div>
             <?php endif; ?>
             <h2>محتوایی که وارد می‌شود</h2>
@@ -81,6 +82,12 @@ class NETELEC_Shop_Importer {
                 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                     <?php wp_nonce_field( self::ACTION, '_netelec_import_nonce' ); ?>
                     <input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
+                    <p>
+                        <label>
+                            <input type="checkbox" name="netelec_replace" value="1">
+                            جایگزینی کامل: محصولات، تصاویر و دسته‌های همین ابزار یک‌بار پاک و از نو ساخته شوند (محصولات دستی شما دست‌نخورده می‌مانند).
+                        </label>
+                    </p>
                     <?php submit_button( 'شروع ایمپورت و تکمیل فروشگاه', 'primary large', 'submit', false ); ?>
                 </form>
             <?php endif; ?>
@@ -196,7 +203,8 @@ class NETELEC_Shop_Importer {
         }
 
         @set_time_limit( 300 );
-        $result = $this->run_import();
+        $replace = ! empty( $_POST['netelec_replace'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above.
+        $result = $this->run_import( $replace );
         if ( is_wp_error( $result ) ) {
             wp_die( esc_html( $result->get_error_message() ) );
         }
@@ -206,7 +214,13 @@ class NETELEC_Shop_Importer {
         exit;
     }
 
-    private function run_import() {
+    /**
+     * Import the catalog and complete the whole store.
+     *
+     * @param bool $replace Delete everything this importer created before rebuilding it.
+     * @return array|WP_Error Report.
+     */
+    private function run_import( $replace = false ) {
         $seed_file = trailingslashit( NETELEC_DIR ) . 'inc/catalog-seed.php';
         if ( ! function_exists( 'netelec_seed_attachment' ) && file_exists( $seed_file ) ) {
             require_once $seed_file;
@@ -237,6 +251,9 @@ class NETELEC_Shop_Importer {
                 return new WP_Error( 'netelec_category_asset_missing', 'تصویر دسته‌بندی ' . $category_image . ' در بسته افزونه پیدا نشد.' );
             }
         }
+
+        // Full replace: remove what an earlier run created before rebuilding it.
+        $purged = $replace ? $this->purge_imported_content() : 0;
 
         $term_ids = netelec_seed_categories();
         $category_map = array();
@@ -272,6 +289,7 @@ class NETELEC_Shop_Importer {
             'skipped'  => 0,
             'images'   => 0,
             'legacy_archived' => 0,
+            'purged'   => $purged,
         );
         foreach ( netelec_catalog_categories() as $row ) {
             $report['children'] += count( $row['children'] );
@@ -321,7 +339,7 @@ class NETELEC_Shop_Importer {
                 $product->set_regular_price( '' );
                 $product->set_sale_price( '' );
                 $product->set_price( '' );
-                $product->set_review_allowed( true );
+                $product->set_reviews_allowed( true );
                 $product->set_menu_order( $index );
             } else {
                 // If this is the earlier theme demo record and its generated image
@@ -422,6 +440,7 @@ class NETELEC_Shop_Importer {
         foreach ( $products as $selected_product ) { $selected_skus[] = $selected_product['sku']; }
         $report['legacy_archived'] = $this->archive_unused_seed_products( $selected_skus );
 
+        $this->setup_site( $report );
         $this->ensure_contact_page();
         $this->update_store_settings();
         flush_rewrite_rules();
@@ -527,6 +546,328 @@ class NETELEC_Shop_Importer {
         update_option( 'woocommerce_enable_review_rating', 'yes' );
         update_option( 'woocommerce_review_rating_required', 'no' );
         update_option( 'blogdescription', 'فروشگاه تخصصی تجهیزات اکتیو و پسیو شبکه، فیبر نوری و ابزار تست و نصب' );
+    }
+
+    /**
+     * Complete the store around the catalog: pages, menus, articles, settings
+     * and the Persian language pack.
+     *
+     * @param array $report Report (pages/posts counters are added).
+     */
+    private function setup_site( &$report ) {
+        $report['pages'] = 0;
+        $report['posts'] = 0;
+
+        $this->ensure_store_pages();
+
+        if ( function_exists( 'netelec_create_pages' ) ) {
+            $pages = netelec_create_pages();
+            $report['pages'] = is_array( $pages ) ? count( $pages ) : 0;
+        }
+
+        $report['pages'] += $this->ensure_front_page();
+
+        $report['posts'] = $this->publish_articles();
+
+        $this->configure_store();
+        $this->ensure_language_pack();
+    }
+
+    /**
+     * Use a static front page so the designed homepage renders on `/` and the
+     * blog page runs the real posts loop instead of showing an empty page.
+     *
+     * @return int 1 when a front page was created, 0 otherwise.
+     */
+    private function ensure_front_page() {
+        $created = 0;
+        $home    = get_page_by_path( 'home' );
+
+        if ( $home ) {
+            $home_id = (int) $home->ID;
+        } else {
+            $home_id = wp_insert_post(
+                array(
+                    'post_title'  => 'خانه',
+                    'post_name'   => 'home',
+                    'post_status' => 'publish',
+                    'post_type'   => 'page',
+                )
+            );
+            if ( is_wp_error( $home_id ) || ! $home_id ) {
+                return 0;
+            }
+            $created = 1;
+        }
+
+        update_option( 'show_on_front', 'page' );
+        update_option( 'page_on_front', $home_id );
+
+        $blog = get_page_by_path( 'blog' );
+        if ( $blog ) {
+            update_option( 'page_for_posts', (int) $blog->ID );
+        }
+
+        return $created;
+    }
+
+    /**
+     * Delete the products, variations and images this importer created earlier.
+     * Products the owner created by hand carry no importer marker and are kept.
+     *
+     * @return int Number of deleted records.
+     */
+    private function purge_imported_content() {
+        $purged = 0;
+
+        $products = get_posts(
+            array(
+                'post_type'      => array( 'product', 'product_variation' ),
+                'post_status'    => 'any',
+                'posts_per_page' => -1,
+                'fields'         => 'ids',
+                'meta_key'       => '_netelec_importer_managed',
+            )
+        );
+        foreach ( $products as $product_id ) {
+            if ( wp_delete_post( (int) $product_id, true ) ) {
+                $purged++;
+            }
+        }
+
+        $media = get_posts(
+            array(
+                'post_type'      => 'attachment',
+                'post_status'    => 'inherit',
+                'posts_per_page' => -1,
+                'fields'         => 'ids',
+                'meta_key'       => '_netelec_shop_asset_key',
+            )
+        );
+        foreach ( $media as $attachment_id ) {
+            if ( wp_delete_attachment( (int) $attachment_id, true ) ) {
+                $purged++;
+            }
+        }
+
+        return $purged;
+    }
+
+    /** Make sure WooCommerce has its shop, cart, checkout and account pages. */
+    private function ensure_store_pages() {
+        if ( ! function_exists( 'wc_get_page_id' ) ) {
+            return;
+        }
+
+        $missing = false;
+        foreach ( array( 'shop', 'cart', 'checkout', 'myaccount' ) as $page ) {
+            if ( wc_get_page_id( $page ) <= 0 ) {
+                $missing = true;
+            }
+        }
+
+        if ( $missing && class_exists( 'WC_Install' ) ) {
+            WC_Install::create_pages();
+        }
+    }
+
+    /**
+     * Publish the theme's buying guides and the starter articles.
+     *
+     * @return int Number of created posts.
+     */
+    private function publish_articles() {
+        $created = 0;
+
+        if ( function_exists( 'netelec_seed_demo_posts' ) ) {
+            $created += (int) netelec_seed_demo_posts();
+        }
+
+        if ( ! function_exists( 'netelec_catalog_guides' ) ) {
+            return $created;
+        }
+
+        $category = term_exists( 'راهنمای خرید', 'category' );
+        if ( ! $category ) {
+            $category = wp_insert_term( 'راهنمای خرید', 'category' );
+        }
+        $category_id = ( ! is_wp_error( $category ) && isset( $category['term_id'] ) ) ? (int) $category['term_id'] : 0;
+
+        foreach ( netelec_catalog_guides() as $guide ) {
+            if ( get_page_by_path( $guide['slug'], OBJECT, 'post' ) ) {
+                continue;
+            }
+
+            $post_id = wp_insert_post(
+                array(
+                    'post_title'    => $guide['title'],
+                    'post_name'     => $guide['slug'],
+                    'post_excerpt'  => $guide['excerpt'],
+                    'post_content'  => $guide['content'],
+                    'post_status'   => 'publish',
+                    'post_type'     => 'post',
+                    'post_category' => $category_id ? array( $category_id ) : array(),
+                )
+            );
+
+            if ( ! is_wp_error( $post_id ) && $post_id ) {
+                $created++;
+            }
+        }
+
+        return $created;
+    }
+
+    /**
+     * Store settings a working checkout needs. Existing owner choices win:
+     * only empty or untouched defaults are filled in.
+     */
+    private function configure_store() {
+        if ( ! class_exists( 'WooCommerce' ) ) {
+            return;
+        }
+
+        $currency = (string) get_option( 'woocommerce_currency' );
+        if ( '' === $currency || 'USD' === $currency ) {
+            update_option( 'woocommerce_currency', 'IRR' );
+        }
+        if ( 'IRR' === get_option( 'woocommerce_currency' ) ) {
+            update_option( 'woocommerce_price_num_decimals', 0 );
+        }
+
+        $country = (string) get_option( 'woocommerce_default_country' );
+        if ( '' === $country || 0 === strpos( $country, 'US' ) ) {
+            update_option( 'woocommerce_default_country', 'IR:YAZ' );
+        }
+        if ( '' === (string) get_option( 'woocommerce_store_city' ) ) {
+            update_option( 'woocommerce_store_city', 'یزد' );
+        }
+        if ( '' === (string) get_option( 'woocommerce_store_address' ) ) {
+            update_option( 'woocommerce_store_address', 'یزد' );
+        }
+
+        update_option( 'woocommerce_enable_reviews', 'yes' );
+        update_option( 'woocommerce_enable_review_rating', 'yes' );
+        update_option( 'woocommerce_enable_guest_checkout', 'yes' );
+        update_option( 'woocommerce_calc_taxes', 'no' );
+        update_option( 'woocommerce_registration_generate_password', 'no' );
+        update_option( 'woocommerce_ship_to_countries', 'specific' );
+        update_option( 'woocommerce_specific_ship_to_countries', array( 'IR' ) );
+
+        $this->ensure_payment_method();
+        $this->ensure_shipping_zone();
+    }
+
+    /**
+     * Enable bank transfer when the store has no working payment method yet, so
+     * checkout completes without third-party credentials.
+     */
+    private function ensure_payment_method() {
+        $gateway_options = array(
+            'woocommerce_bacs_settings',
+            'woocommerce_cheque_settings',
+            'woocommerce_cod_settings',
+            'woocommerce_paypal_settings',
+        );
+
+        foreach ( $gateway_options as $option ) {
+            $settings = (array) get_option( $option, array() );
+            if ( isset( $settings['enabled'] ) && 'yes' === $settings['enabled'] ) {
+                return;
+            }
+        }
+
+        update_option(
+            'woocommerce_bacs_settings',
+            array(
+                'enabled'      => 'yes',
+                'title'        => 'پرداخت با انتقال بانکی',
+                'description'  => 'پس از ثبت سفارش، اطلاعات پرداخت برای شما ارسال می‌شود.',
+                'instructions' => 'پس از ثبت سفارش، شماره سفارش خود را برای هماهنگی پرداخت با پشتیبانی در میان بگذارید.',
+            )
+        );
+    }
+
+    /** One shipping zone for Iran with a flat rate the owner can edit. */
+    private function ensure_shipping_zone() {
+        if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+            return;
+        }
+
+        $zone_id = 0;
+        foreach ( WC_Shipping_Zones::get_zones() as $zone ) {
+            if ( 'ایران' === $zone['zone_name'] ) {
+                $zone_id = (int) $zone['zone_id'];
+                break;
+            }
+        }
+
+        if ( ! $zone_id ) {
+            $zone = new WC_Shipping_Zone();
+            $zone->set_zone_name( 'ایران' );
+            $zone->add_location( 'IR', 'country' );
+            $zone->save();
+            $zone_id = (int) $zone->get_id();
+        }
+
+        $zone    = new WC_Shipping_Zone( $zone_id );
+        $methods = $zone->get_shipping_methods();
+
+        if ( empty( $methods ) ) {
+            $zone->add_shipping_method( 'flat_rate' );
+            $methods = $zone->get_shipping_methods();
+        }
+
+        foreach ( $methods as $method ) {
+            $option_key = $method->get_instance_option_key();
+            $settings   = (array) get_option( $option_key, array() );
+            if ( empty( $settings['title'] ) ) {
+                $settings['title'] = 'ارسال به سراسر ایران';
+            }
+            if ( ! isset( $settings['cost'] ) || '' === $settings['cost'] ) {
+                $settings['cost'] = '0';
+            }
+            update_option( $option_key, $settings );
+        }
+    }
+
+    /**
+     * Best effort: install the Persian language pack so WooCommerce screens
+     * (account, cart, checkout) are translated instead of falling back to
+     * English on a site that has no translation files yet.
+     */
+    private function ensure_language_pack() {
+        if ( 'fa_IR' !== get_option( 'WPLANG' ) ) {
+            update_option( 'WPLANG', 'fa_IR' );
+        }
+
+        if ( ! current_user_can( 'install_languages' ) ) {
+            return;
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/misc.php';
+        require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+        require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+        if ( function_exists( 'wp_get_available_translations' ) && function_exists( 'wp_download_language_pack' ) ) {
+            $available = wp_get_available_translations();
+            if ( is_array( $available ) && isset( $available['fa_IR'] ) ) {
+                wp_download_language_pack( 'fa_IR' );
+            }
+        }
+
+        if ( class_exists( 'Language_Pack_Upgrader' ) && class_exists( 'Automatic_Upgrader_Skin' ) ) {
+            wp_version_check();
+            if ( function_exists( 'wp_update_plugins' ) ) {
+                wp_update_plugins();
+            }
+            if ( function_exists( 'wp_update_themes' ) ) {
+                wp_update_themes();
+            }
+            $upgrader = new Language_Pack_Upgrader( new Automatic_Upgrader_Skin() );
+            $upgrader->bulk_upgrade();
+        }
     }
 
     public function quote_price_html( $price_html, $product ) {

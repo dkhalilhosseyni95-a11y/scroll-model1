@@ -5,21 +5,25 @@ non-obvious things live here; manifests already describe the obvious.
 
 ## What runs where
 
-`docker-compose.base44.yml` starts four services:
+`docker-compose.base44.yml` starts three services:
 
 | service | role |
 | --- | --- |
 | `db` | MariaDB 11, the WooCommerce database |
-| `wordpress` | WordPress 6.x + WooCommerce, source mounted from `./wordpress` |
+| `wordpress` | WordPress 6.x + WooCommerce + the NETELEC theme, host port **3000** |
 | `wpcli` | one-shot provisioner (`scripts/wp-setup.sh`), exits when done |
-| `web` | Vite dev server for the React storefront on host port **3000** |
 
-The storefront never talks to a database of its own. Everything it shows comes
-from `/wp-json/wc/store/v1/*` (catalogue, cart, checkout),
-`/wp-json/netelec/v1/*` (auth, customer orders, quotes, reviews) and
-`/wp-json/wp/v2/*` (articles, pages). Vite proxies those paths to the
-`wordpress` service, so the browser is same-origin with WordPress and cookies
-work without CORS exceptions.
+The site is plain WordPress: every page (homepage, shop, product, cart,
+checkout, account, blog, contact) is rendered by the theme's PHP templates.
+`./web` is **not** served any more — it is kept only as the design source that
+`scripts/build-theme-css.sh` compiles into the theme stylesheet, and the
+`netelec-bridge` plugin is a leftover for that old headless client. Nothing in
+the live site calls it.
+
+`scripts/mu-plugins/netelec-preview-urls.php` is mounted into
+`wp-content/mu-plugins` for the sandbox only: the preview proxy replaces the
+`Host` header, so the plugin rewrites generated URLs to root-relative paths.
+It is never shipped in `dist/*.zip`.
 
 ## Setup order (and why)
 
@@ -29,6 +33,15 @@ work without CORS exceptions.
    catalog import.
 2. The import only runs when fewer than 24 products are published — it is
    idempotent and never deletes anything, so re-running the provisioner is safe.
+3. **Tools → ایمپورت نت‌الک** (the `netelec-shop-importer` plugin) is the
+   one-click site builder for a real host: it imports the catalogue, creates
+   every page, both menus, the static front page, the blog posts and the store
+   settings (currency, country, reviews, bank-transfer gateway, Iran shipping
+   zone) and installs the Persian language packs. Its "جایگزینی کامل" checkbox
+   deletes only records carrying the importer's own meta keys and rebuilds them;
+   products created by hand are never touched. `netelec_create_pages()`,
+   `netelec_seed_demo_posts()` and `netelec_catalog_guides()` come from the
+   theme, so the theme must be active first.
 3. `wpcli` runs as root (it must write uploads) and chowns
    `wp-content/uploads` to `www-data` at the end. WordPress itself runs as
    `www-data`.
@@ -60,6 +73,13 @@ work without CORS exceptions.
   `postcodeRequired` from `/netelec/v1/locations`, which asks WooCommerce's own
   address fields, instead of assuming.
 - The store currency is **IRR**; the UI prints "ریال" and Persian digits.
+- WooCommerce screens (login, cart, checkout, account) are translated by the
+  `fa_IR` language packs, not by theme templates. `wp language core install
+  fa_IR --activate` plus `wp language plugin install woocommerce fa_IR` in the
+  sandbox; the importer attempts the same on a real host. Without them those
+  screens fall back to English.
+- The account area is a two-column flex layout (260px nav + content). It was a
+  CSS grid and the nav/content columns collapsed; keep it flexbox.
 
 ## The WordPress theme mirrors the SPA design
 
