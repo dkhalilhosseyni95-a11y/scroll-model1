@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+web/node_modules/
+web/dist/
+.pnpm-store/
+
+# local env / secrets (never commit values)
+.env
+.env.local
+*.local
+
+# WordPress runtime artefacts that can appear in bind mounts
+wordpress/**/debug.log
+wordpress/**/.DS_Store
+
+# editor / OS
+.DS_Store
+Thumbs.db
+*.log
