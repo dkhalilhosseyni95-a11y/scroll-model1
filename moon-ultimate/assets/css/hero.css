@@ -1,0 +1,101 @@
+/*
+ * MOON — hero (authoritative layout; loaded after homepage.css).
+ *
+ * Desktop: full-width banner or slider, height from the panel (or full screen).
+ * Mobile: three selectable layouts
+ *   cover      – full-bleed image, copy over a gradient at the bottom
+ *   contain    – whole image inside a frame
+ *   image-top  – whole image on top, copy below it (best for portrait art)
+ *
+ * The photo is a normal `<img>` with object-fit; nothing transforms it on
+ * scroll or on slide change, so it cannot drift, shake or zoom.
+ */
+.moon-hero {
+  --hero-h: var(--moon-hero-mobile-height, 460px);
+  background: var(--overlay);
+  color: var(--moon-hero-text, var(--on-overlay));
+}
+
+.moon-hero__media {
+  object-fit: var(--moon-hero-fit, cover);
+  object-position: var(--moon-hero-position, center);
+  transform: none;
+  opacity: 1;
+}
+
+.moon-hero__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moon-hero__slide { background: var(--overlay); }
+
+.moon-hero__fade {
+  background: linear-gradient(to top, rgb(var(--moon-hero-overlay-rgb, 0 0 0) / var(--moon-hero-overlay-alpha, .35)), transparent);
+}
+
+/* Content alignment from the panel. */
+.moon-hero--align-center .moon-hero__copy { margin-inline: auto; text-align: center; }
+.moon-hero--align-center .moon-hero__actions { justify-content: center; }
+.moon-hero--align-end .moon-hero__copy { margin-inline-start: auto; margin-inline-end: 0; text-align: end; }
+.moon-hero--align-end .moon-hero__actions { justify-content: flex-end; }
+
+@media (max-width: 767px) {
+  /* The panel height is used as-is; no viewport-based minimum overrides it. */
+  .moon-hero { height: var(--hero-h); min-height: 0; max-height: none; }
+  .moon-hero__media {
+    object-fit: var(--moon-hero-mobile-fit, cover);
+    object-position: var(--moon-hero-mobile-position, center);
+    transform: none !important;
+  }
+  .moon-hero__shade {
+    background: linear-gradient(
+      to top,
+      rgb(var(--moon-hero-overlay-rgb, 0 0 0) / var(--moon-hero-overlay-alpha, .35)),
+      rgb(var(--moon-hero-overlay-rgb, 0 0 0) / calc(var(--moon-hero-overlay-alpha, .35) * .45)) 50%,
+      rgb(var(--moon-hero-overlay-rgb, 0 0 0) / 0%)
+    );
+  }
+  .moon-hero__fade, .moon-hero__word, .moon-hero__scroll { display: none; }
+
+  .moon-hero__slide .moon-hero__inner { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 1.1rem 4.25rem; min-height: 0; }
+  .moon-hero__copy { width: 100%; max-width: 32rem; margin: 0; }
+  .moon-hero--align-center .moon-hero__copy { margin-inline: auto; }
+  .moon-hero--align-end .moon-hero__copy { margin-inline-start: auto; }
+  .moon-hero__eyebrow { font-size: .7rem; }
+  .moon-hero__title { margin: .35rem 0 .6rem; font-size: clamp(1.75rem, 8vw, 2.6rem); line-height: 1.45; }
+  .moon-hero__desc { margin: 0 0 1.1rem; font-size: .9rem; line-height: 1.9; max-width: none; }
+  .moon-hero__actions { display: grid; gap: .6rem; grid-template-columns: 1fr; }
+  .moon-hero__actions .moon-btn { width: 100%; min-height: 3rem; justify-content: center; }
+
+  /* Controls: dots only, swipe replaces the arrows. */
+  .moon-hero__controls { bottom: 1.1rem; }
+  .moon-hero__arrow { display: none; }
+
+  /* Mobile layout: contain — the whole image stays inside the frame. */
+  .moon-hero--mobile-contain { background: rgb(var(--moon-hero-overlay-rgb, 0 0 0)); }
+  .moon-hero--mobile-contain .moon-hero__media { background: rgb(var(--moon-hero-overlay-rgb, 0 0 0)); }
+
+  /* Mobile layout: image on top, copy underneath. */
+  .moon-hero--mobile-image-top { height: auto; background: var(--background); color: var(--foreground); }
+  .moon-hero--mobile-image-top .moon-hero__slides { position: relative; inset: auto; height: auto; }
+  .moon-hero--mobile-image-top .moon-hero__slide { position: absolute; inset: 0 auto auto 0; width: 100%; height: auto; background: var(--background); }
+  .moon-hero--mobile-image-top .moon-hero__slide.is-active { position: relative; }
+  .moon-hero--mobile-image-top .moon-hero__picture { position: relative; inset: auto; height: auto; background: var(--stage, #e9e5dc); }
+  .moon-hero--mobile-image-top .moon-hero__media { position: relative; inset: auto; width: 100%; height: auto; object-fit: contain; }
+  .moon-hero--mobile-image-top .moon-hero__shade { display: none; }
+  .moon-hero--mobile-image-top .moon-hero__slide .moon-hero__inner { position: relative; inset: auto; display: block; padding: 1.25rem 1.1rem 3.75rem; background: var(--background); }
+  .moon-hero--mobile-image-top .moon-hero__eyebrow { color: var(--accent); }
+  .moon-hero--mobile-image-top .moon-hero__desc { color: var(--muted-foreground); }
+  .moon-hero--mobile-image-top .moon-hero__actions .moon-btn--ghost { color: var(--foreground); border-color: var(--border); }
+  .moon-hero--mobile-image-top .moon-hero__dot { background: var(--border); }
+  .moon-hero--mobile-image-top .moon-hero__dot.is-active { background: var(--foreground); }
+}
+@media (prefers-reduced-motion: reduce) { .moon-hero__slide, .moon-hero__media, .moon-hero__copy { transition: none !important; } }
+
+.moon-cats__image { object-position: var(--moon-cats-position, center); }
+.moon-campaign__media { object-position: var(--moon-campaign-position, center); }
+.moon-story__img { object-position: var(--moon-story-position, center); }

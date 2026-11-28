@@ -1,0 +1,103 @@
+# MOON — local development stack (WordPress + WooCommerce).
+#
+# The theme and the companion plugin are bind-mounted from this repository, so
+# edits to moon-ultimate/ or moon-companion/ are served immediately by PHP with
+# no build step. WordPress core, the database and uploads live in named volumes.
+#
+# Start:  docker compose -f docker-compose.base44.yml up -d --build
+# Web:    http://localhost:3000  (admin: admin / moon-admin-1234)
+
+name: app
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: on-failure
+    environment:
+      MARIADB_DATABASE: moon
+      MARIADB_USER: moon
+      MARIADB_PASSWORD: moonpass
+      MARIADB_ROOT_PASSWORD: moonroot
+    command: ["--skip-name-resolve", "--innodb-buffer-pool-size=128M"]
+    volumes:
+      - moon_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  # One-shot bootstrap: WordPress core, WooCommerce, theme, demo catalogue.
+  setup:
+    image: wordpress:cli-php8.2
+    # Runs as root so it can prepare writable directories inside the volume;
+    # wp-cli is invoked with --allow-root for that reason.
+    user: "0:0"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: moon
+      WORDPRESS_DB_USER: moon
+      WORDPRESS_DB_PASSWORD: moonpass
+      MOON_SITE_URL: https://3000-${BASE44_PUBLIC_HOST_SUFFIX}
+      MOON_ADMIN_PASS: moon-admin-1234
+    volumes:
+      - wp_data:/var/www/html
+      - wp_uploads:/var/www/html/wp-content/uploads
+      - ${BASE44_PROJECT_ROOT:-.}/moon-ultimate:/var/www/html/wp-content/themes/moon-ultimate:ro
+      - ${BASE44_PROJECT_ROOT:-.}/moon-companion:/var/www/html/wp-content/plugins/moon-companion:ro
+      - ${BASE44_PROJECT_ROOT:-.}/wp-env/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ${BASE44_PROJECT_ROOT:-.}/wp-env:/moon-env:ro
+    entrypoint: ["/bin/sh", "/moon-env/setup.sh"]
+
+  wordpress:
+    image: wordpress:6.7.1-php8.2-apache
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "3000:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: moon
+      WORDPRESS_DB_USER: moon
+      WORDPRESS_DB_PASSWORD: moonpass
+      # The preview proxy forwards an internal Host header, so the browser
+      # visible origin is passed in explicitly (never hardcoded).
+      MOON_SITE_URL: https://3000-${BASE44_PUBLIC_HOST_SUFFIX}
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_DEBUG', true );
+        define( 'WP_DEBUG_LOG', '/var/www/html/wp-content/debug.log' );
+        define( 'WP_DEBUG_DISPLAY', false );
+        define( 'SCRIPT_DEBUG', true );
+        define( 'FS_METHOD', 'direct' );
+        define( 'DISALLOW_FILE_EDIT', false );
+    volumes:
+      - wp_data:/var/www/html
+      - wp_uploads:/var/www/html/wp-content/uploads
+      - ${BASE44_PROJECT_ROOT:-.}/moon-ultimate:/var/www/html/wp-content/themes/moon-ultimate:ro
+      - ${BASE44_PROJECT_ROOT:-.}/moon-companion:/var/www/html/wp-content/plugins/moon-companion:ro
+      - ${BASE44_PROJECT_ROOT:-.}/wp-env/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+    healthcheck:
+      # Real HTTP probe of the PHP application (200 for pages, 302 for wp-admin).
+      test:
+        - CMD-SHELL
+        - >-
+          php -r '$$s=@fsockopen("127.0.0.1",80); if(!$$s){exit(1);}
+          fwrite($$s,"HEAD / HTTP/1.0\r\nHost: localhost\r\n\r\n");
+          $$l=fgets($$s); fclose($$s);
+          exit((strpos($$l,"200")!==false || strpos($$l,"302")!==false) ? 0 : 1);'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+volumes:
+  moon_db:
+  wp_data:
+  wp_uploads:
