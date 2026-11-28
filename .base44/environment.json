@@ -1,0 +1,7 @@
+{
+  "previewPort": 3000,
+  "healthPath": "/",
+  "startCommand": "docker compose -f docker-compose.base44.yml up -d",
+  "notes": "WordPress + WooCommerce (db, wordpress, wpcli) plus the React/Vite storefront (web) on host port 3000. wpcli provisions core, WooCommerce, the NETELEC theme, the shop importer and the bridge plugin, then seeds the real catalog. No external credentials are required to boot; connect a payment gateway in WooCommerce for online payments.",
+  "secrets": []
+}

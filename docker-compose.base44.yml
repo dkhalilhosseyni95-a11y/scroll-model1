@@ -1,0 +1,128 @@
+# NETELEC SHOP — Base44 development stack.
+#
+# WordPress + WooCommerce is the system of record (catalog, orders, customers).
+# The React storefront in ./web is a headless client of the WooCommerce Store API
+# and is proxied through the Vite dev server, so everything is same-origin.
+#
+#   db        MariaDB 11 (WooCommerce database)
+#   wordpress WordPress 6.x + WooCommerce, source mounted from ./wordpress
+#   wpcli     one-shot provisioner: installs core/WooCommerce, activates the
+#             NETELEC theme + importer + bridge, seeds the real catalog
+#   web       Vite dev server on host port 3000 (the preview entry point)
+
+services:
+  db:
+    image: mariadb:11
+    restart: on-failure
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress_dev_pw
+      MARIADB_ROOT_PASSWORD: root_dev_pw
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress_dev_pw
+      WORDPRESS_DEBUG: "1"
+      # NOTE: the official WordPress image already derives HTTPS from
+      # X-Forwarded-Proto; do not duplicate that here (compose interpolates "$"
+      # in this value, which would mangle PHP superglobals).
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_ENVIRONMENT_TYPE', 'local' );
+        define( 'WP_DEBUG_LOG', '/var/www/html/wp-content/debug.log' );
+        define( 'WP_DEBUG_DISPLAY', false );
+        define( 'DISALLOW_FILE_EDIT', true );
+        define( 'AUTOMATIC_UPDATER_DISABLED', true );
+        define( 'WP_AUTO_UPDATE_CORE', false );
+    volumes:
+      - wp_data:/var/www/html
+      - ${BASE44_PROJECT_ROOT}/wordpress/netelec-theme:/var/www/html/wp-content/themes/netelec
+      - ${BASE44_PROJECT_ROOT}/wordpress/netelec-shop-importer:/var/www/html/wp-content/plugins/netelec-shop-importer
+      - ${BASE44_PROJECT_ROOT}/wordpress/netelec-bridge:/var/www/html/wp-content/plugins/netelec-bridge
+    healthcheck:
+      test: ["CMD-SHELL", "php -r '$$r=@file_get_contents(\"http://127.0.0.1/wp-json/\"); exit($$r?0:1);'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    user: "0:0"
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_started
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress_dev_pw
+      NETELEC_ADMIN_USER: netelec
+      NETELEC_ADMIN_PASSWORD: netelec-dev-admin
+      NETELEC_ADMIN_EMAIL: sajjadgggg1387@gmail.ir
+    volumes:
+      - wp_data:/var/www/html
+      - ${BASE44_PROJECT_ROOT}/wordpress/netelec-theme:/var/www/html/wp-content/themes/netelec
+      - ${BASE44_PROJECT_ROOT}/wordpress/netelec-shop-importer:/var/www/html/wp-content/plugins/netelec-shop-importer
+      - ${BASE44_PROJECT_ROOT}/wordpress/netelec-bridge:/var/www/html/wp-content/plugins/netelec-bridge
+      - ${BASE44_PROJECT_ROOT}/scripts:/setup:ro
+    entrypoint: ["/bin/sh", "/setup/wp-setup.sh"]
+
+  web:
+    image: node:22
+    restart: on-failure
+    working_dir: /app/web
+    command:
+      - sh
+      - -ec
+      - |
+        npm install --no-audit --no-fund --prefer-offline
+        exec npx vite --host 0.0.0.0 --port 3000
+    environment:
+      # Bare passthrough: the platform supplies these, never hardcode their values.
+      - BASE44_PREVIEW_MODE
+      - BASE44_PUBLIC_HOST_SUFFIX
+      - BASE44_SANDBOX_HOST_DOMAIN
+      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS
+      - VITE_WP_PROXY_TARGET=http://wordpress
+      - VITE_SITE_URL=http://localhost:3000
+    volumes:
+      - ${BASE44_PROJECT_ROOT}:/app
+      - web_node_modules:/app/web/node_modules
+    ports:
+      - "3000:3000"
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  db_data:
+  wp_data:
+  web_node_modules:
