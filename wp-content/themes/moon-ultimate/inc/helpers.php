@@ -251,12 +251,12 @@ function moon_rows( $key, $fallback = array() ) {
  */
 function moon_default_category_cards() {
 	$items = array(
-		array( 'slug' => 'women', 'en' => 'WOMEN', 'label' => 'پوشاک زنانه', 'note' => 'ابریشم، کتان، سکوت', 'file' => 'women.jpg' ),
-		array( 'slug' => 'men', 'en' => 'MEN', 'label' => 'پوشاک مردانه', 'note' => 'پشم، چرم، تیرگی', 'file' => 'men.jpg' ),
-		array( 'slug' => 'kids', 'en' => 'KIDS', 'label' => 'پوشاک بچگانه و نوجوان', 'note' => 'راحت و مقاوم', 'file' => 'cat-kids.webp' ),
-		array( 'slug' => 'scarves', 'en' => 'SCARVES', 'label' => 'شال و روسری', 'note' => 'بافت نرم و رنگ خنثی', 'file' => 'cat-scarves.webp' ),
-		array( 'slug' => 'socks', 'en' => 'SOCKS', 'label' => 'جوراب', 'note' => 'سادگیِ هر روز', 'file' => 'cat-socks.webp' ),
-		array( 'slug' => 'accessories', 'en' => 'ACCESSORIES', 'label' => 'اکسسوری و لوازم جانبی', 'note' => 'جزئیات تعیین‌کننده', 'file' => 'cat-accessories.webp' ),
+		array( 'slug' => 'women', 'en' => 'WOMEN', 'label' => 'پوشاک زنانه', 'note' => 'ابریشم، کتان، سکوت', 'file' => 'cat-women.jpg' ),
+		array( 'slug' => 'men', 'en' => 'MEN', 'label' => 'پوشاک مردانه', 'note' => 'پشم، چرم، تیرگی', 'file' => 'cat-men.jpg' ),
+		array( 'slug' => 'kids', 'en' => 'KIDS', 'label' => 'پوشاک بچگانه و نوجوان', 'note' => 'راحت و مقاوم', 'file' => 'cat-kids.jpg' ),
+		array( 'slug' => 'scarves', 'en' => 'SCARVES', 'label' => 'شال و روسری', 'note' => 'بافت نرم و رنگ خنثی', 'file' => 'cat-scarves.jpg' ),
+		array( 'slug' => 'socks', 'en' => 'SOCKS', 'label' => 'جوراب', 'note' => 'سادگیِ هر روز', 'file' => 'cat-socks.jpg' ),
+		array( 'slug' => 'accessories', 'en' => 'ACCESSORIES', 'label' => 'اکسسوری و لوازم جانبی', 'note' => 'جزئیات تعیین‌کننده', 'file' => 'cat-accessories.jpg' ),
 	);
 	$cards = array();
 	foreach ( $items as $item ) {
