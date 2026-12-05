@@ -311,6 +311,20 @@
   .moon-hero--outfits .moon-hero__rail-hint { display: block; text-align: center; }
 }
 
+/* Phones: a 2:3 frame pushes the headline under the fold, so trim the frame
+   to 4:5 and keep the copy visible in the first screen. */
+@media (max-width: 899px) {
+  .moon-hero--outfits { padding: clamp(1.25rem, 4vh, 2.5rem) 0; }
+  .moon-hero--outfits .moon-hero__stage { aspect-ratio: 4 / 5; }
+  .moon-hero--outfits .moon-hero__inner { gap: clamp(.85rem, 2.5vw, 1.25rem); }
+}
+
+/* Tablets: the frame would tower over the screen at 4:5, so cap it by height
+   and let the image crop, the same way the desktop layout does. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .moon-hero--outfits .moon-hero__stage { width: auto; height: min(64svh, 34rem); }
+}
+
 /* Dragging is a pointer-only affordance; touch users tap instead. */
 @media (hover: none) {
   .moon-hero--outfits .moon-hero__rail-hint { display: none; }
