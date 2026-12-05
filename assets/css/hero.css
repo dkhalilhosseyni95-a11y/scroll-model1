@@ -1,0 +1,332 @@
+/*
+ * MOON — hero (authoritative layout; loaded after homepage.css).
+ *
+ * Desktop: full-width banner or slider, height from the panel (or full screen).
+ * Mobile: three selectable layouts
+ *   cover      – full-bleed image, copy over a gradient at the bottom
+ *   contain    – whole image inside a frame
+ *   image-top  – whole image on top, copy below it (best for portrait art)
+ *
+ * The photo is a normal `<img>` with object-fit; nothing transforms it on
+ * scroll or on slide change, so it cannot drift, shake or zoom.
+ */
+.moon-hero {
+  --hero-h: var(--moon-hero-mobile-height, 460px);
+  background: var(--overlay);
+  color: var(--moon-hero-text, var(--on-overlay));
+}
+
+.moon-hero__media {
+  object-fit: var(--moon-hero-fit, cover);
+  object-position: var(--moon-hero-position, center);
+  transform: none;
+  opacity: 1;
+}
+
+.moon-hero__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moon-hero__slide { background: var(--overlay); }
+
+.moon-hero__fade {
+  background: linear-gradient(to top, rgb(var(--moon-hero-overlay-rgb, 0 0 0) / var(--moon-hero-overlay-alpha, .35)), transparent);
+}
+
+/* Content alignment from the panel. */
+.moon-hero--align-center .moon-hero__copy { margin-inline: auto; text-align: center; }
+.moon-hero--align-center .moon-hero__actions { justify-content: center; }
+.moon-hero--align-end .moon-hero__copy { margin-inline-start: auto; margin-inline-end: 0; text-align: end; }
+.moon-hero--align-end .moon-hero__actions { justify-content: flex-end; }
+
+@media (max-width: 767px) {
+  /* The panel height is used as-is; no viewport-based minimum overrides it. */
+  .moon-hero { height: var(--hero-h); min-height: 0; max-height: none; }
+  .moon-hero__media {
+    object-fit: var(--moon-hero-mobile-fit, cover);
+    object-position: var(--moon-hero-mobile-position, center);
+    transform: none !important;
+  }
+  .moon-hero__shade {
+    background: linear-gradient(
+      to top,
+      rgb(var(--moon-hero-overlay-rgb, 0 0 0) / var(--moon-hero-overlay-alpha, .35)),
+      rgb(var(--moon-hero-overlay-rgb, 0 0 0) / calc(var(--moon-hero-overlay-alpha, .35) * .45)) 50%,
+      rgb(var(--moon-hero-overlay-rgb, 0 0 0) / 0%)
+    );
+  }
+  .moon-hero__fade, .moon-hero__word, .moon-hero__scroll { display: none; }
+
+  .moon-hero__slide .moon-hero__inner { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 1.1rem 4.25rem; min-height: 0; }
+  .moon-hero__copy { width: 100%; max-width: 32rem; margin: 0; }
+  .moon-hero--align-center .moon-hero__copy { margin-inline: auto; }
+  .moon-hero--align-end .moon-hero__copy { margin-inline-start: auto; }
+  .moon-hero__eyebrow { font-size: .7rem; }
+  .moon-hero__title { margin: .35rem 0 .6rem; font-size: clamp(1.75rem, 8vw, 2.6rem); line-height: 1.45; }
+  .moon-hero__desc { margin: 0 0 1.1rem; font-size: .9rem; line-height: 1.9; max-width: none; }
+  .moon-hero__actions { display: grid; gap: .6rem; grid-template-columns: 1fr; }
+  .moon-hero__actions .moon-btn { width: 100%; min-height: 3rem; justify-content: center; }
+
+  /* Controls: dots only, swipe replaces the arrows. */
+  .moon-hero__controls { bottom: 1.1rem; }
+  .moon-hero__arrow { display: none; }
+
+  /* Mobile layout: contain — the whole image stays inside the frame. */
+  .moon-hero--mobile-contain { background: rgb(var(--moon-hero-overlay-rgb, 0 0 0)); }
+  .moon-hero--mobile-contain .moon-hero__media { background: rgb(var(--moon-hero-overlay-rgb, 0 0 0)); }
+
+  /* Mobile layout: image on top, copy underneath. */
+  .moon-hero--mobile-image-top { height: auto; background: var(--background); color: var(--foreground); }
+  .moon-hero--mobile-image-top .moon-hero__slides { position: relative; inset: auto; height: auto; }
+  .moon-hero--mobile-image-top .moon-hero__slide { position: absolute; inset: 0 auto auto 0; width: 100%; height: auto; background: var(--background); }
+  .moon-hero--mobile-image-top .moon-hero__slide.is-active { position: relative; }
+  .moon-hero--mobile-image-top .moon-hero__picture { position: relative; inset: auto; height: auto; background: var(--stage, #e9e5dc); }
+  .moon-hero--mobile-image-top .moon-hero__media { position: relative; inset: auto; width: 100%; height: auto; object-fit: contain; }
+  .moon-hero--mobile-image-top .moon-hero__shade { display: none; }
+  .moon-hero--mobile-image-top .moon-hero__slide .moon-hero__inner { position: relative; inset: auto; display: block; padding: 1.25rem 1.1rem 3.75rem; background: var(--background); }
+  .moon-hero--mobile-image-top .moon-hero__eyebrow { color: var(--accent); }
+  .moon-hero--mobile-image-top .moon-hero__desc { color: var(--muted-foreground); }
+  .moon-hero--mobile-image-top .moon-hero__actions .moon-btn--ghost { color: var(--foreground); border-color: var(--border); }
+  .moon-hero--mobile-image-top .moon-hero__dot { background: var(--border); }
+  .moon-hero--mobile-image-top .moon-hero__dot.is-active { background: var(--foreground); }
+}
+@media (prefers-reduced-motion: reduce) { .moon-hero__slide, .moon-hero__media, .moon-hero__copy { transition: none !important; } }
+
+/* --------------------------------------------------------------------------
+ * Interactive outfit hero (panel mode: «هیرو تعاملی لباس»)
+ *
+ * Mobile: the model on top, the three outfit thumbnails in a compact row under
+ * it, then the copy. Desktop: copy | model | outfit rail, the rail always on
+ * the physical right of the model (grid track 1 is the right edge in RTL).
+ *
+ * All three model photos sit in the same absolutely-positioned box with the
+ * same object-fit, so selecting one only crossfades opacity for 240ms: the
+ * pose, framing and background never move, so it reads as the model changing
+ * clothes rather than a new photo appearing.
+ * ------------------------------------------------------------------------ */
+.moon-hero--outfits {
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: var(--moon-hero-height, 92svh);
+  max-height: none;
+  padding: clamp(2rem, 6vh, 4.5rem) 0;
+  background: var(--background);
+  color: var(--foreground);
+  overflow: hidden;
+}
+
+.moon-hero--outfits .moon-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "stage" "rail" "copy";
+  align-content: center;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  width: 100%;
+  max-width: 84rem;
+  height: auto;
+  margin-inline: auto;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  justify-content: initial;
+}
+
+.moon-hero--outfits .moon-hero__copy {
+  grid-area: copy;
+  max-width: 34rem;
+  margin: 0;
+  text-align: start;
+}
+
+.moon-hero--outfits .moon-hero__eyebrow { color: var(--accent); }
+.moon-hero--outfits .moon-hero__title { margin: 1rem 0 0; font-size: clamp(1.9rem, 7.5vw, 2.9rem); line-height: 1.45; }
+.moon-hero--outfits .moon-hero__desc { margin: 1rem 0 0; max-width: 30rem; font-size: .95rem; line-height: 1.95; color: var(--muted-foreground); }
+.moon-hero--outfits .moon-hero__actions { display: grid; grid-template-columns: 1fr; gap: .6rem; margin-top: 1.6rem; }
+.moon-hero--outfits .moon-hero__actions .moon-btn { width: 100%; min-height: 3rem; justify-content: center; }
+.moon-hero--outfits .moon-hero__actions .moon-btn--ghost { color: var(--foreground); border-color: var(--border); }
+
+/* The model frame: one box, three stacked layers. */
+.moon-hero--outfits .moon-hero__stage {
+  grid-area: stage;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  max-height: none;
+  margin-inline: auto;
+  border-radius: var(--radius);
+  background: var(--stage);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.moon-hero--outfits .moon-hero__outfit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Top-weighted so the model's head is never cropped. */
+  object-position: 50% 6%;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+
+.moon-hero--outfits .moon-hero__outfit.is-active { opacity: 1; }
+
+.moon-hero--outfits .moon-hero__stage.is-drop-ready::after {
+  content: "";
+  position: absolute;
+  inset: .4rem;
+  z-index: 3;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+/* Outfit rail */
+.moon-hero--outfits .moon-hero__rail {
+  grid-area: rail;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-width: 0;
+}
+
+.moon-hero--outfits .moon-hero__rail-hint {
+  display: none;
+  margin: 0;
+  max-width: 9rem;
+  font-size: .62rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+
+.moon-hero--outfits .moon-hero__outfit-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 4.4rem;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--stage);
+  overflow: hidden;
+  opacity: .55;
+  cursor: grab;
+  touch-action: manipulation;
+  transition: opacity .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.moon-hero--outfits .moon-hero__outfit-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
+}
+
+.moon-hero--outfits .moon-hero__outfit-thumb:hover { opacity: .85; }
+
+.moon-hero--outfits .moon-hero__outfit-thumb.is-active {
+  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.moon-hero--outfits .moon-hero__outfit-thumb.is-dragging { opacity: .35; cursor: grabbing; }
+
+.moon-hero--outfits .moon-hero__outfit-thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.moon-hero--outfits .moon-hero__outfit-check {
+  position: absolute;
+  top: .28rem;
+  inset-inline-end: .28rem;
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  opacity: 0;
+  transform: scale(.55);
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+}
+
+.moon-hero--outfits .moon-hero__outfit-check svg { display: block; }
+
+.moon-hero--outfits .moon-hero__outfit-thumb.is-active .moon-hero__outfit-check {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 900px) {
+  .moon-hero--outfits {
+    min-height: var(--moon-hero-height, 94svh);
+    padding: clamp(2.5rem, 7vh, 5rem) 0;
+  }
+
+  .moon-hero--outfits .moon-hero__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+    grid-template-areas: "copy stage rail";
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+
+  /* The first grid track is the right edge in RTL, so mirror the areas to keep
+     the rail on the model's physical right in both directions. */
+  html[dir="rtl"] .moon-hero--outfits .moon-hero__inner {
+    grid-template-columns: auto minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: "rail stage copy";
+  }
+
+  .moon-hero--outfits .moon-hero__stage {
+    width: auto;
+    height: min(74svh, 44rem);
+    justify-self: center;
+  }
+
+  .moon-hero--outfits .moon-hero__rail {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    justify-self: center;
+    gap: .7rem;
+  }
+
+  .moon-hero--outfits .moon-hero__outfit-thumb { width: 5.4rem; }
+  .moon-hero--outfits .moon-hero__title { font-size: clamp(2.2rem, 3.4vw, 3.4rem); }
+  .moon-hero--outfits .moon-hero__desc { font-size: 1rem; }
+  .moon-hero--outfits .moon-hero__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 26rem; }
+  .moon-hero--outfits .moon-hero__rail-hint { display: block; text-align: center; }
+}
+
+/* Dragging is a pointer-only affordance; touch users tap instead. */
+@media (hover: none) {
+  .moon-hero--outfits .moon-hero__rail-hint { display: none; }
+}
+
+/* Short landscape phones: keep the 2:3 frame from swallowing the screen. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .moon-hero--outfits .moon-hero__stage { width: auto; height: 62svh; margin-inline: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-hero--outfits .moon-hero__outfit,
+  .moon-hero--outfits .moon-hero__outfit-thumb,
+  .moon-hero--outfits .moon-hero__outfit-check { transition: none !important; }
+}
+
+.moon-cats__image { object-position: var(--moon-cats-position, center); }
+.moon-campaign__media { object-position: var(--moon-campaign-position, center); }
+.moon-story__img { object-position: var(--moon-story-position, center); }

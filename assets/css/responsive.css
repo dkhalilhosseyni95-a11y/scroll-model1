@@ -1,0 +1,351 @@
+/*
+ * MOON 4.3.7 — responsive consistency and layout safety.
+ * Loaded after the theme's normal frontend styles. These rules are deliberately
+ * conservative: they prevent overflow and preserve existing component designs.
+ */
+:where(.site-main, #main, .moon-page-body, .moon-shop, .moon-account,
+  .woocommerce, .moon-home-seo, .moon-footer, .moon-header) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(.site-main, #main, .moon-page-body, .moon-shop, .moon-account,
+  .woocommerce) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(.site-main, #main, .moon-page-body, .moon-shop, .moon-account,
+  .woocommerce) :where(img, video, iframe, embed, object) {
+  max-width: 100%;
+}
+
+:where(.site-main, #main, .moon-page-body, .moon-shop, .moon-account,
+  .woocommerce) :where(input, select, textarea, button) {
+  max-width: 100%;
+}
+
+:where(.moon-card, .moon-products__item, .moon-journal-card, .moon-testimonials__item,
+  .moon-cats__item, .moon-account__content, .moon-shop__main, .woocommerce ul.products li.product) {
+  min-width: 0;
+}
+
+:where(.moon-card__name, .moon-card__price, .moon-testimonials__quote,
+  .moon-testimonials__author, .woocommerce-product-details__short-description,
+  .woocommerce table.shop_table td, .woocommerce table.shop_table th) {
+  overflow-wrap: anywhere;
+}
+
+/* Avoid intrinsic-width WooCommerce columns forcing the viewport wider. */
+.woocommerce .col2-set,
+.woocommerce-page .col2-set,
+.woocommerce .u-columns,
+.woocommerce-page .u-columns,
+.woocommerce .woocommerce-checkout-review-order,
+.woocommerce .woocommerce-checkout-payment,
+.woocommerce .cart-collaterals,
+.woocommerce .cart_totals,
+.woocommerce .woocommerce-MyAccount-content,
+.woocommerce .woocommerce-MyAccount-navigation {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.woocommerce form .form-row,
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row textarea,
+.woocommerce form .form-row select,
+.woocommerce form .password-input,
+.woocommerce form .password-input input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.woocommerce .woocommerce-variation-add-to-cart,
+.woocommerce div.product form.cart,
+.woocommerce div.product form.cart .variations,
+.woocommerce div.product form.cart .single_variation_wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.woocommerce div.product form.cart .variations td,
+.woocommerce div.product form.cart .variations th {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Keep data tables readable without allowing them to widen the whole page. */
+.woocommerce table.shop_table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.woocommerce .woocommerce-order-details,
+.woocommerce .woocommerce-customer-details,
+.woocommerce .woocommerce-MyAccount-content,
+.woocommerce .woocommerce-checkout-review-order-table {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .moon-shop__layout,
+  .moon-shop__layout.has-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moon-shop__main,
+  .moon-shop__toolbar,
+  .moon-shop__products {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .moon-account {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moon-account__nav,
+  .moon-account__content {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .moon-products,
+  .moon-cats,
+  .moon-rack,
+  .moon-story,
+  .moon-campaign,
+  .moon-journal,
+  .moon-testimonials,
+  .moon-studio,
+  .moon-home-seo {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .moon-products__head,
+  .moon-rack__head,
+  .moon-journal__head {
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+
+  .moon-products__track {
+    max-width: 100%;
+    overscroll-behavior-inline: contain;
+  }
+
+  .moon-testimonials__inner,
+  .moon-home-seo__inner {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 1rem;
+  }
+
+  .moon-testimonials__quote {
+    font-size: clamp(.95rem, 3.5vw, 1.1rem);
+    line-height: 1.9;
+  }
+
+  .moon-campaign__inner,
+  .moon-story__grid,
+  .moon-studio__grid,
+  .moon-journal__grid {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .woocommerce div.product,
+  .woocommerce-page div.product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .woocommerce div.product div.images,
+  .woocommerce div.product div.summary,
+  .woocommerce-page div.product div.images,
+  .woocommerce-page div.product div.summary {
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 0;
+  }
+
+  .woocommerce form.checkout,
+  .woocommerce-page form.checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .woocommerce form.checkout #customer_details,
+  .woocommerce form.checkout #order_review,
+  .woocommerce-page form.checkout #customer_details,
+  .woocommerce-page form.checkout #order_review {
+    grid-column: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .woocommerce table.shop_table_responsive tr,
+  .woocommerce-page table.shop_table_responsive tr {
+    min-width: 0;
+  }
+
+  .woocommerce table.shop_table_responsive td,
+  .woocommerce-page table.shop_table_responsive td {
+    overflow-wrap: anywhere;
+  }
+
+  .woocommerce .woocommerce-MyAccount-navigation ul {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: .45rem;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .woocommerce .woocommerce-MyAccount-navigation li {
+    flex: 0 0 auto;
+  }
+
+  .woocommerce .woocommerce-MyAccount-content {
+    overflow-wrap: anywhere;
+  }
+
+  .woocommerce .woocommerce-Addresses,
+  .woocommerce .woocommerce-columns--addresses {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+  }
+
+  .woocommerce .woocommerce-Addresses .col-1,
+  .woocommerce .woocommerce-Addresses .col-2,
+  .woocommerce .woocommerce-columns--addresses .col-1,
+  .woocommerce .woocommerce-columns--addresses .col-2 {
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .woocommerce .woocommerce-message,
+  .woocommerce .woocommerce-info,
+  .woocommerce .woocommerce-error {
+    display: block;
+    padding: .9rem 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .woocommerce .woocommerce-message .button,
+  .woocommerce .woocommerce-info .button,
+  .woocommerce .woocommerce-error .button {
+    float: none;
+    display: inline-flex;
+    margin: .5rem 0 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .moon-products__head .moon-section-title,
+  .moon-rack__head .moon-section-title,
+  .moon-journal__head .moon-section-title {
+    max-width: 100%;
+  }
+
+  .moon-card__body {
+    min-width: 0;
+    padding-inline: .65rem;
+  }
+
+  .moon-card__name {
+    line-height: 1.65;
+  }
+
+  .moon-card__actions {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .moon-card__actions > * {
+    min-width: 0;
+  }
+
+  .woocommerce ul.products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem .65rem;
+  }
+
+  .woocommerce ul.products li.product {
+    width: auto;
+    margin: 0;
+  }
+
+  .woocommerce div.product .product_title {
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+    overflow-wrap: anywhere;
+  }
+
+  .woocommerce div.product form.cart .button,
+  .woocommerce div.product .single_add_to_cart_button {
+    min-height: 2.9rem;
+  }
+
+  .woocommerce .coupon,
+  .woocommerce .cart .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .woocommerce .coupon input,
+  .woocommerce .coupon button {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0;
+  }
+
+  .moon-home-seo__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .woocommerce ul.products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moon-header__pill {
+    gap: .25rem;
+    padding-inline: .45rem;
+  }
+
+  .moon-brand__text {
+    font-size: 1rem;
+  }
+
+  .moon-actions {
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

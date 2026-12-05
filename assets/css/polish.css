@@ -1,0 +1,443 @@
+/* MOON — card, blog card and quick-view polish (loaded after the base bundles). */
+
+/* ---------- Product card ---------- */
+.moon-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.moon-card:hover,
+.moon-card:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--fg-20);
+  box-shadow: var(--shadow-soft);
+}
+.moon-card__media { border-radius: 0; aspect-ratio: 1 / 1; overflow: hidden; }
+.moon-card__media-link, .moon-card__img, .moon-card__hover { width: 100%; height: 100%; object-fit: cover; display: block; }
+.moon-card__body { flex: 1; padding: 0.9rem 1rem 1rem; gap: 0.35rem; }
+.moon-card__name { font-size: 0.95rem; line-height: 1.7; font-weight: 600; margin: 0; }
+.moon-card__name a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.moon-card__en { opacity: 0.55; font-size: 0.78rem; margin: 0; }
+.moon-card__foot { margin-top: auto; padding-top: 0.6rem; align-items: flex-end; border-top: 1px dashed var(--border); }
+.moon-card__price { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; white-space: normal; line-height: 1.5; }
+.moon-card__price del { display: block; margin: 0; font-size: 0.74rem; }
+.moon-card__price ins, .moon-card__price > .woocommerce-Price-amount { font-size: 1rem; }
+/* Sale / new badges sit on the inline-end side (left in RTL), tools on the other. */
+.moon-card__badges { top: 0.7rem; inset-inline-start: auto; inset-inline-end: 0.7rem; align-items: flex-start; }
+.moon-card__badge { border-radius: 999px; padding: 0.22rem 0.65rem; font-size: 0.72rem; font-weight: 600; }
+/* High-contrast product labels: readable on every theme palette. */
+.moon-card__badge {
+  background: #25211e !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  text-shadow: none;
+}
+.moon-card__badge--sale { background: #a83232 !important; color: #ffffff !important; }
+.moon-card__badge--muted { background: #45413d !important; color: #ffffff !important; }
+.moon-card__like { top: 0.7rem; inset-inline-end: 0.7rem; backdrop-filter: blur(10px); }
+.moon-card__actions { inset-inline: 0.7rem; bottom: 0.7rem; }
+.moon-card__act { height: 2.4rem; font-size: 0.8rem; }
+.moon-card.is-soldout .moon-card__media { filter: grayscale(0.7); opacity: 0.75; }
+
+/* ---------- Blog / archive cards ---------- */
+.moon-posts { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+@media (max-width: 1024px) { .moon-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .moon-posts { grid-template-columns: 1fr; gap: 1.1rem; } }
+.moon-post-card {
+  display: flex; flex-direction: column; margin: 0; height: 100%;
+  background: var(--card); border: 1px solid var(--border); border-radius: 1rem; overflow: hidden;
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.moon-post-card:hover { transform: translateY(-4px); border-color: var(--fg-20); box-shadow: var(--shadow-soft); }
+.moon-post-card__media { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--muted); position: relative; }
+.moon-post-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+.moon-post-card__media > svg { position: absolute; inset: 0; margin: auto; opacity: 0.4; }
+.moon-post-card__cat {
+  position: absolute; top: 0.75rem; inset-inline-start: 0.75rem; z-index: 2;
+  padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+  background: var(--accent); color: var(--accent-foreground);
+}
+.moon-post-card__body { display: flex; flex-direction: column; flex: 1; gap: 0.55rem; padding: 1.1rem 1.2rem 1.25rem; }
+.moon-post-card__meta { display: flex; gap: 0.75rem; margin: 0; font-size: 0.74rem; color: var(--muted-foreground); }
+.moon-post-card__title { margin: 0; font-size: 1.05rem; line-height: 1.8; font-weight: 600; }
+.moon-post-card__title a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.moon-post-card__excerpt { margin: 0; font-size: 0.86rem; line-height: 2; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.moon-post-card__more { margin-top: auto; padding-top: 0.5rem; font-size: 0.82rem; font-weight: 600; color: var(--accent); display: inline-flex; align-items: center; gap: 0.35rem; }
+.moon-post-card__more svg { transition: transform 0.3s ease; }
+.moon-post-card:hover .moon-post-card__more svg { transform: translateX(-4px); }
+
+/* ---------- Legal pages ---------- */
+.moon-legal__wrap { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 2.5rem; max-width: 70rem; margin: 0 auto; padding: 0 1.25rem 4rem; align-items: start; }
+.moon-legal__toc { position: sticky; top: 6.5rem; padding: 1.1rem 1.25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.moon-legal__toc-title { margin: 0 0 0.6rem; font-weight: 700; font-size: 0.9rem; }
+.moon-legal__toc ol { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.4rem; font-size: 0.84rem; }
+.moon-legal__toc a { color: var(--muted-foreground); text-decoration: none; }
+.moon-legal__toc a:hover { color: var(--accent); }
+.moon-legal__body { font-size: 0.95rem; line-height: 2.1; }
+.moon-legal__body h2 { margin: 2.2rem 0 0.7rem; font-size: 1.2rem; scroll-margin-top: 7rem; padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--accent); }
+.moon-legal__body ul { padding-inline-start: 1.3rem; display: grid; gap: 0.3rem; }
+@media (max-width: 900px) { .moon-legal__wrap { grid-template-columns: 1fr; } .moon-legal__toc { position: static; } }
+
+/* Narrow screens: keep card actions on one clean row (icon-only add button). */
+@media (max-width: 640px) {
+  .moon-card__actions { gap: 0.4rem; }
+  .moon-card__act--add { flex: 1; min-width: 0; justify-content: center; padding-inline: 0.5rem; font-size: 0.74rem; white-space: nowrap; overflow: hidden; }
+  .moon-card__act--add svg { flex: none; }
+  .moon-card__body { padding: 0.75rem 0.8rem 0.85rem; }
+  .moon-card__name { font-size: 0.88rem; }
+}
+
+/* MOON v3.0.3 — desktop layout stabilization */
+@media (min-width: 1024px) {
+  .moon-header { padding-inline: clamp(1rem, 2.5vw, 2.5rem); }
+  .moon-header__pill {
+    max-width: 80rem;
+    gap: clamp(.85rem, 1.5vw, 1.5rem);
+    min-height: 4.25rem;
+    padding-inline: clamp(1rem, 1.8vw, 1.75rem);
+  }
+  .moon-header.is-scrolled .moon-header__pill { max-width: 74rem; }
+  .moon-brand { gap: .65rem; padding-inline-start: .25rem; }
+  .moon-brand img, .moon-brand .custom-logo { max-height: 2.65rem; max-width: 10.5rem; object-fit: contain; }
+  .moon-brand__text { font-size: clamp(1.15rem, 1.3vw, 1.5rem); letter-spacing: .22em; }
+  .moon-nav { flex: 1 1 auto; min-width: 0; }
+  .moon-nav > ul, .moon-nav ul.menu { justify-content: center; flex-wrap: nowrap; gap: clamp(.85rem, 1.4vw, 1.6rem); margin: 0; padding: 0; list-style: none; }
+  .moon-nav li { flex: 0 0 auto; }
+  .moon-nav a { white-space: nowrap; font-size: clamp(.82rem, .9vw, .92rem); }
+  .moon-actions { flex: 0 0 auto; gap: .3rem; }
+  .moon-mega:not(.moon-mega--inline) { width: min(76rem, calc(100vw - 3rem)); top: var(--moon-mega-top, 6rem); max-height: min(40rem, calc(100vh - 7rem)); }
+  .moon-mega { grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); min-height: 26rem; max-height: min(40rem, calc(100vh - 7rem)); border-radius: 1.15rem; }
+  .moon-mega__rail { padding: .75rem; }
+  .moon-mega__tab { padding: .8rem 1rem; font-size: .95rem; }
+  .moon-mega__panes { padding: 1.75rem 2rem; min-width: 0; }
+  .moon-mega__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1.8rem; }
+  .moon-mega__pane:has(.moon-mega__banner) { grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); gap: 1.5rem; }
+  .moon-mega__col-title { font-size: .98rem; }
+  .moon-mega__col li a { font-size: .88rem; padding-block: .32rem; }
+  .moon-footer__grid { grid-template-columns: minmax(16rem, 1.4fr) repeat(3, minmax(11rem, 1fr)); gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+  .moon-footer__links { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; }
+  .moon-footer__links li { min-width: 0; }
+  .moon-footer__links a { display: inline-flex; max-width: 100%; white-space: normal; line-height: 1.85; overflow-wrap: anywhere; }
+  .moon-footer__bottom { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+}
+@media (min-width: 1440px) {
+  .moon-mega__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .moon-header__pill { max-width: 84rem; }
+}
+
+
+/* v3.1 responsive and theme-token consistency */
+@media(max-width:767px){
+ .moon-btn,.woocommerce a.button,.woocommerce button.button,.woocommerce input.button,
+ .woocommerce #respond input#submit,.moon-form button,.moon-auth button[type=submit] { min-height:2.9rem; }
+ .moon-single .moon-content,.moon-page-body,.moon-container { min-width:0; }
+ .moon-page-body { width:100%; padding-inline:1rem; }
+ .moon-search { padding:1rem; }
+ .moon-search__form { gap:.5rem; padding:.65rem .75rem; }
+ .moon-search__input { font-size:1rem; }
+ .moon-ls { max-height:52vh; }
+}
+@media(max-width:360px){
+ .moon-brand__text { font-size:1.2rem; }
+ .moon-header__pill { gap:.4rem; }
+ .moon-single-layout { width:calc(100% - 1rem); }
+}
+
+/* MOON Ultimate refinement: compact collections, service promises, SEO and account UI. */
+.moon-cats{max-width:78rem;margin-inline:auto;padding:3.25rem 1.25rem 4rem;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.moon-cats__header{grid-column:1/-1;text-align:center;margin:0 auto 1rem;max-width:38rem}.moon-cats__header h2{margin:.45rem 0;font-size:clamp(1.35rem,2.4vw,2rem);font-weight:600}.moon-cats__header p{margin:0;color:var(--muted-foreground);font-size:.9rem}
+.moon-cats__item:nth-child(2){margin-top:0}.moon-cats__card{aspect-ratio:1/1;min-height:0;border-radius:1rem}.moon-cats__word{font-size:clamp(1.6rem,3vw,2.65rem);letter-spacing:.08em}.moon-cats__foot{inset-inline:1rem;bottom:1rem;align-items:center}.moon-cats__issue{top:1rem;inset-inline:1rem}.moon-cats__arrow{width:2.35rem;height:2.35rem;opacity:1;transform:none}.moon-cats__meta{font-size:.76rem}
+.moon-promises{position:relative;z-index:1;max-width:82rem;margin:2.5rem auto 0;padding:0 1.25rem}.moon-promises__inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;padding:1.5rem 1.75rem;background:var(--card);border:1px solid var(--border);border-radius:1.25rem;box-shadow:0 14px 45px rgba(0,0,0,.055)}.moon-promises__item{display:flex;align-items:center;gap:.8rem;min-width:0}.moon-promises__icon{display:grid;place-items:center;flex:0 0 2.8rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--muted);color:var(--foreground)}.moon-promises__copy{display:grid;gap:.25rem;min-width:0}.moon-promises__copy strong{font-size:.88rem}.moon-promises__copy small{font-size:.74rem;color:var(--muted-foreground);line-height:1.6}
+.moon-home-seo{padding:3.5rem 1.25rem 2rem}.moon-home-seo__inner{max-width:74rem;margin:auto;padding:2rem clamp(1.2rem,4vw,3rem);border:1px solid var(--border);border-radius:1.2rem;background:var(--card)}.moon-home-seo h2{font-size:1.25rem;margin:.5rem 0 1rem}.moon-home-seo__content{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;color:var(--muted-foreground);font-size:.88rem;line-height:2}.moon-home-seo__content p{margin:0}
+.moon-product-features{margin:1.5rem 0;padding:1.2rem;border:1px solid var(--border);border-radius:1rem;background:var(--card)}.moon-product-features h2{font-size:1.05rem;margin:0 0 .8rem}.moon-product-features dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.moon-product-features dl>div{display:flex;justify-content:space-between;gap:.8rem;padding:.7rem .8rem;border-radius:.65rem;background:var(--background)}.moon-product-features dt{color:var(--muted-foreground);font-size:.8rem}.moon-product-features dd{margin:0;text-align:end;font-size:.82rem;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:900px){.moon-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.moon-promises__inner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.moon-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;padding:2.2rem 1rem 2.8rem}.moon-cats__item{min-width:0}.moon-cats__card{aspect-ratio:1/1;border-radius:.75rem}.moon-cats__word{font-size:clamp(1.05rem,5vw,1.6rem);letter-spacing:.025em}.moon-cats__meta{font-size:.68rem}.moon-cats__issue{font-size:.62rem;top:.65rem;inset-inline:.65rem}.moon-cats__foot{inset-inline:.65rem;bottom:.65rem;gap:.35rem}.moon-cats__arrow{width:1.8rem;height:1.8rem}.moon-promises{margin-top:1.4rem;padding-inline:.8rem}.moon-promises__inner{gap:.85rem;padding:1rem;border-radius:1rem}.moon-promises__item{gap:.55rem}.moon-promises__icon{flex-basis:2.25rem;width:2.25rem;height:2.25rem}.moon-promises__copy strong{font-size:.76rem}.moon-promises__copy small{font-size:.66rem}.moon-home-seo{padding:2rem .8rem 1rem}.moon-home-seo__inner{padding:1.2rem;border-radius:.9rem}.moon-home-seo__content{grid-template-columns:1fr;gap:.7rem;font-size:.82rem}.moon-product-features dl{grid-template-columns:1fr}.moon-sizeguide-modal{z-index:122!important}.moon-bottomnav{z-index:80!important}body{padding-bottom:calc(4.2rem + env(safe-area-inset-bottom))}}
+@media(max-width:380px){.moon-cats{gap:.5rem;padding-inline:.7rem}.moon-cats__word{font-size:1rem}.moon-cats__meta{font-size:.62rem}.moon-promises__inner{grid-template-columns:1fr}.moon-promises__item{justify-content:flex-start}}
+
+
+/* MOON 3.3 — global image rendering, discreet expandable SEO, hero modes and compare header */
+body.moon-image-fit-cover .moon-card__media img,
+body.moon-image-fit-cover .moon-cats__card img,
+body.moon-image-fit-cover .moon-banner__media img,
+body.moon-image-fit-cover .moon-banners__item img,
+body.moon-image-fit-cover .moon-slider__slide img { object-fit:cover; }
+body.moon-image-fit-contain .moon-card__media img,
+body.moon-image-fit-contain .moon-cats__card img,
+body.moon-image-fit-contain .moon-banner__media img,
+body.moon-image-fit-contain .moon-banners__item img,
+body.moon-image-fit-contain .moon-slider__slide img { object-fit:contain; background:var(--muted); }
+body.moon-image-fit-fill .moon-card__media img,
+body.moon-image-fit-fill .moon-cats__card img,
+body.moon-image-fit-fill .moon-banner__media img,
+body.moon-image-fit-fill .moon-banners__item img,
+body.moon-image-fit-fill .moon-slider__slide img { object-fit:fill; }
+body.moon-image-fit-natural .moon-card__media img,
+body.moon-image-fit-natural .moon-cats__card img,
+body.moon-image-fit-natural .moon-banner__media img,
+body.moon-image-fit-natural .moon-banners__item img,
+body.moon-image-fit-natural .moon-slider__slide img { object-fit:contain; height:auto; }
+.moon-home-seo { padding-block:1.25rem .75rem; }
+.moon-home-seo__inner { max-width:74rem; padding:1rem clamp(1rem,3vw,2rem); border-color:transparent; background:transparent; opacity:.78; }
+.moon-home-seo__inner > .moon-eyebrow { opacity:.35; font-size:.62rem; }
+.moon-home-seo h2 { margin:.2rem 0 .5rem; font-size:.95rem; opacity:.55; }
+.moon-home-seo__details summary { display:flex; align-items:center; justify-content:space-between; width:max-content; gap:.65rem; color:var(--muted-foreground); cursor:pointer; font-size:.78rem; list-style:none; }
+.moon-home-seo__details summary::-webkit-details-marker { display:none; }
+.moon-home-seo__toggle { display:grid; place-items:center; width:1.45rem; height:1.45rem; border:1px solid var(--border); border-radius:50%; transition:transform .2s ease; }
+.moon-home-seo__details[open] .moon-home-seo__toggle { transform:rotate(45deg); }
+.moon-home-seo__content { padding-top:.8rem; }
+.moon-hero--banner .moon-hero__slides,.moon-hero--banner .moon-hero__slide { position:absolute; inset:0; }
+.moon-hero--banner .moon-hero__slide { opacity:1; visibility:visible; pointer-events:auto; }
+.moon-hero--banner .moon-hero__slide .moon-hero__media { transform:none; }
+@media(max-width:767px){ .moon-home-seo__inner{padding:.75rem .2rem}.moon-home-seo{padding-block:.8rem .3rem} }
+
+/* Extend image-fit preference to WooCommerce galleries, quick view and editorial media. */
+/* The hero image has its own fit/position settings, so it is excluded here. */
+body.moon-image-fit-cover img:not(.moon-icon):not(.moon-brand__img):not(.avatar):not(.moon-hero__media) { object-fit:cover; }
+body.moon-image-fit-contain img:not(.moon-icon):not(.moon-brand__img):not(.avatar):not(.moon-hero__media) { object-fit:contain; }
+body.moon-image-fit-fill img:not(.moon-icon):not(.moon-brand__img):not(.avatar):not(.moon-hero__media) { object-fit:fill; }
+body.moon-image-fit-wide img:not(.moon-icon):not(.moon-brand__img):not(.avatar):not(.moon-hero__media) { width:100%; height:auto; object-fit:contain; }
+body.moon-image-fit-natural img:not(.moon-icon):not(.moon-brand__img):not(.avatar):not(.moon-hero__media) { object-fit:contain; height:auto; }
+/* Keep logos and user avatars at their own intended proportions. */
+
+
+/* MOON 3.4.0 — expanded SEO panel, header search and comparison page */
+.moon-home-seo{padding-block:clamp(2rem,4vw,3.5rem)}
+.moon-home-seo__details>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;list-style:none;font-weight:600}
+.moon-home-seo__details>summary::-webkit-details-marker{display:none}
+.moon-home-seo__summary-title{font-size:1rem}
+.moon-home-seo__summary-action{display:inline-flex;align-items:center;gap:.65rem;padding:.55rem .85rem;border:1px solid var(--border);border-radius:999px;color:var(--foreground);font-size:.78rem;white-space:nowrap}
+.moon-home-seo__toggle{font-size:1.1rem;line-height:1}
+.moon-home-seo__content-wrap{padding-top:1.5rem}
+.moon-home-seo__content{display:block;max-width:66rem}
+.moon-home-seo__content p{margin:.75rem 0;line-height:2.05}
+.moon-home-seo__content h3{margin:1.4rem 0 .4rem;color:var(--foreground);font-size:1rem;font-weight:650}
+.moon-home-seo__links{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+.moon-home-seo__links strong{width:100%;font-size:.85rem}
+.moon-home-seo__links a{display:inline-flex;padding:.45rem .7rem;border:1px solid var(--border);border-radius:999px;color:var(--foreground);font-size:.78rem;text-decoration:none}
+.moon-home-seo__links a:hover{border-color:var(--accent);color:var(--accent)}
+.moon-search__input{color:var(--on-overlay)!important;-webkit-text-fill-color:var(--on-overlay);caret-color:var(--on-overlay);background:transparent!important;opacity:1}
+.moon-search__input::placeholder{color:var(--on-overlay-70);-webkit-text-fill-color:var(--on-overlay-70);opacity:1}
+.moon-search__input:-webkit-autofill,.moon-search__input:-webkit-autofill:hover,.moon-search__input:-webkit-autofill:focus{-webkit-text-fill-color:var(--on-overlay);transition:background-color 9999s ease-out 0s}
+/* Header comparison control: icon + count only, badge matches the wishlist badge. */
+.moon-iconbtn--compare{position:relative}
+.moon-iconbtn--compare .moon-compare-count{position:absolute;top:.1rem;inset-inline-start:.05rem;inset-inline-end:auto;inset-block-start:.1rem;display:grid;place-items:center;min-width:1.05rem;height:1.05rem;padding:0 .25rem;border-radius:999px;background:var(--accent);color:var(--accent-foreground);font-size:.6rem;line-height:1;z-index:2}
+.moon-compare-count[hidden],.moon-compare-count:empty{display:none}
+.moon-page-body--compare{padding-top:calc(var(--moon-header-offset, 6rem) + 2.5rem)}
+body.page-template-page-compare .moon-page-head{margin-bottom:1.5rem}
+.moon-compare-page{min-width:0}
+.moon-compare__table{min-width:660px}
+.moon-compare__empty{margin-block:1.5rem}
+.moon-compare__finder{width:min(34rem,100%);margin:1.5rem auto}
+.moon-compare__search-results{max-height:24rem;overflow:auto}
+@media(max-width:767px){
+ .moon-compare__table{min-width:620px}
+.moon-page-body--compare{padding-top:calc(var(--moon-header-offset, 5rem) + 1.25rem)}
+ .moon-home-seo__inner{padding:1.25rem}
+}
+
+/* Per-section image fit overrides (take precedence over the global default). */
+.moon-cats .moon-cats__card .moon-cats__image { object-fit: var(--moon-cats-fit, cover); }
+
+
+/* MOON 3.4.2 — per-area media presentation */
+body.moon-product-card-fit-contain .woocommerce ul.products li.product img,
+body.moon-product-card-fit-contain .products .product img { object-fit: contain; }
+body.moon-product-gallery-fit-cover .woocommerce-product-gallery img { object-fit: cover; }
+body.moon-product-gallery-fit-contain .woocommerce-product-gallery img { object-fit: contain; }
+body.moon-content-image-fit-wide .entry-content img, body.moon-content-image-fit-wide .wp-block-image img { width:100%; max-width:none; }
+body.moon-content-image-fit-natural .entry-content img, body.moon-content-image-fit-natural .wp-block-image img { width:auto; max-width:100%; height:auto; object-fit:contain; }
+
+
+/* MOON 3.4.2 — rack detail and stable empty slots */
+.moon-rack__slot.is-taken { flex: 0 0 10rem; width:10rem; min-height:12rem; }
+.moon-rack__slot.is-taken .moon-rack__hanger { display:none !important; }
+.moon-rack__slot.is-taken::after { content:""; display:block; }
+.moon-rack__close { position:absolute; inset-block-start:.65rem; inset-inline-end:.65rem; z-index:5; display:grid; place-items:center; width:2.35rem; height:2.35rem; border:1px solid var(--border); border-radius:50%; background:var(--card); color:var(--foreground); font-size:1.45rem; line-height:1; cursor:pointer; }
+.moon-rack__close:hover,.moon-rack__close:focus-visible { border-color:var(--accent); color:var(--accent); }
+.moon-rack__card { position:relative; }
+.moon-rack__hanger:focus-visible,.moon-rack__restore:focus-visible,.moon-rack__thumb:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+@media(max-width:767px){.moon-rack__slot.is-taken{flex:0 0 5.5rem;width:5.5rem;min-height:9rem}.moon-rack__close{inset-block-start:.35rem;inset-inline-end:.35rem}}
+
+/* Image fit modes chosen in the panel: cover, contain, fill, scale-down, none. */
+body.moon-product-card-fit-cover .moon-product-card img, body.moon-product-card-fit-cover .products .product a img { object-fit: cover; }
+body.moon-product-gallery-fit-cover .woocommerce-product-gallery img { object-fit: cover; }
+body.moon-journal-image-fit-cover .moon-journal-card__image img { object-fit: cover; }
+body.moon-product-card-fit-contain .moon-product-card img, body.moon-product-card-fit-contain .products .product a img { object-fit: contain; }
+body.moon-product-gallery-fit-contain .woocommerce-product-gallery img { object-fit: contain; }
+body.moon-journal-image-fit-contain .moon-journal-card__image img { object-fit: contain; }
+body.moon-product-card-fit-fill .moon-product-card img, body.moon-product-card-fit-fill .products .product a img { object-fit: fill; }
+body.moon-product-gallery-fit-fill .woocommerce-product-gallery img { object-fit: fill; }
+body.moon-journal-image-fit-fill .moon-journal-card__image img { object-fit: fill; }
+body.moon-product-card-fit-scale-down .moon-product-card img, body.moon-product-card-fit-scale-down .products .product a img { object-fit: scale-down; }
+body.moon-product-gallery-fit-scale-down .woocommerce-product-gallery img { object-fit: scale-down; }
+body.moon-journal-image-fit-scale-down .moon-journal-card__image img { object-fit: scale-down; }
+body.moon-product-card-fit-none .moon-product-card img, body.moon-product-card-fit-none .products .product a img { object-fit: none; }
+body.moon-product-gallery-fit-none .woocommerce-product-gallery img { object-fit: none; }
+body.moon-journal-image-fit-none .moon-journal-card__image img { object-fit: none; }
+body[class*="moon-product-gallery-fit-"] .woocommerce-product-gallery__image img { width: 100%; height: 100%; }
+
+/* MOON 4.0.4 — homepage sale rail, predictable cards and shared chrome. */
+.moon-products--sale {
+  position: relative;
+}
+
+.moon-products--sale .moon-eyebrow {
+  color: var(--sale, var(--accent));
+}
+
+.moon-products--sale .moon-card__badge--sale {
+  background: #a83232 !important;
+  color: #ffffff !important;
+}
+
+/* All product-card contexts reserve the same text rhythm.  This prevents a
+   long product name or optional swatches from moving prices between cards. */
+.moon-card__body {
+  min-height: 8.35rem;
+}
+
+.moon-card__name {
+  min-height: 1.6em;
+}
+
+.moon-card__foot {
+  margin-top: auto;
+  min-height: 1.75rem;
+}
+
+.moon-card__price del {
+  display: inline-block;
+  margin-inline-end: .4rem;
+}
+
+.moon-card__price ins {
+  font-weight: 700;
+}
+
+.moon-card__tools button,
+.moon-card__actions button,
+.moon-card__actions a {
+  min-height: 2.5rem;
+}
+
+/* The service strip needs a real gap before the footer; internal footer
+   padding is not used to mask the boundary. */
+.moon-promises {
+  margin-bottom: 1.5rem;
+}
+
+/* SEO is rendered after the footer by design.  It remains quiet until the
+   visitor requests it, while its real links are always crawlable. */
+.moon-footer + .moon-home-seo {
+  margin-top: 0;
+  padding: 1.5rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+
+.moon-footer + .moon-home-seo .moon-home-seo__inner {
+  max-width: 78rem;
+}
+
+/* Keep the glass header centered, clickable and free of crowded controls at
+   intermediate desktop widths. */
+.moon-header__pill,
+.moon-header__bar {
+  min-width: 0;
+}
+
+.moon-brand,
+.moon-nav,
+.moon-actions {
+  min-width: 0;
+}
+
+.moon-brand__img,
+.moon-brand .custom-logo {
+  display: block;
+  max-width: min(10.5rem, 28vw);
+  object-fit: contain;
+}
+
+.moon-nav > ul {
+  min-width: 0;
+}
+
+.moon-nav a:focus-visible,
+.moon-iconbtn:focus-visible,
+.moon-products__arrow:focus-visible,
+.moon-card__like:focus-visible,
+.moon-card__act:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .moon-card__body { min-height: 7.6rem; }
+}
+
+@media (max-width: 767px) {
+  .moon-promises { margin-bottom: 1.15rem; }
+  .moon-footer + .moon-home-seo { padding: 1rem .8rem calc(5.25rem + env(safe-area-inset-bottom)); }
+  .moon-card__body { min-height: 7.3rem; }
+  .moon-card__name { -webkit-line-clamp: 2; min-height: 3.2em; }
+  .moon-card__tools { top: .5rem; inset-inline-start: .5rem; gap: .3rem; }
+  .moon-card__badges { top: .5rem; inset-inline-end: .5rem; }
+  .moon-card__like { width: 2.1rem; height: 2.1rem; }
+}
+
+@media (max-width: 380px) {
+  .moon-header__pill { padding-inline: .65rem; }
+  .moon-actions { gap: 0; }
+  .moon-switch { width: 3rem; margin-inline: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-card *, .moon-header * { transition-duration: .01ms !important; }
+}
+
+
+/* Product image hover: keep the exact same frame and dimensions. A second image
+   is rendered only when WooCommerce has a distinct gallery image. */
+.moon-card__media { position: relative; overflow: hidden; aspect-ratio: 3 / 4; }
+.moon-card__media-link { position: absolute; inset: 0; display: block; }
+.moon-card__media img { width: 100%; height: 100%; object-fit: var(--moon-card-fit, contain); transform: none !important; }
+.moon-card:hover .moon-card__img, .moon-card:focus-within .moon-card__img { transform: none !important; }
+.moon-card__hover { opacity: 0; }
+.moon-card.has-hover-image:hover .moon-card__hover, .moon-card.has-hover-image:focus-within .moon-card__hover { opacity: 1; }
+
+
+/* Customer dashboard wishlist cards. */
+.moon-account-wishlist__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
+.moon-account-wishlist__grid .moon-card{min-width:0}
+@media(max-width:900px){.moon-account-wishlist__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.moon-account-wishlist__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}}
+
+/* Rack thumbnails are a fixed, wrapping image tray; never create a nested scroller. */
+.moon-rack__thumbs{display:flex;flex-wrap:wrap;gap:.55rem;max-height:none;overflow:visible;overscroll-behavior:contain}
+.moon-rack__thumb{position:relative;flex:0 0 3.6rem;width:3.6rem;height:4.5rem;overflow:hidden}
+.moon-rack__thumb-eye{position:absolute;inset:auto .25rem .25rem auto;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:rgba(0,0,0,.68);color:#fff;font-size:.78rem;line-height:1;pointer-events:none}
+.moon-rack__actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.moon-rack__actions [data-moon-rack-add]{flex:1 1 100%}
+.moon-rack__actions [data-moon-rack-return]{flex:1 1 100%}
+
+.moon-rack__variations{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.55rem;margin-block:.65rem}
+.moon-rack__variation{display:grid;gap:.25rem;font-size:.75rem;color:var(--muted-foreground)}
+.moon-rack__variation select{width:100%;min-height:2.5rem;padding:.45rem .65rem;border:1px solid var(--border);border-radius:.65rem;background:var(--card);color:var(--foreground);font:inherit}
+.moon-rack__actions [data-moon-rack-add].is-disabled{opacity:.5;pointer-events:none;cursor:not-allowed}
+
+/* MOON 4.3.1: consistent square product tiles; only real alternate images crossfade. */
+.moon-card__media { aspect-ratio: 1 / 1 !important; height: auto; }
+.moon-card__media-link { aspect-ratio: 1 / 1; }
+.moon-card__media img { object-fit: contain !important; object-position: center; }
+.moon-card:not(.has-hover-image):hover .moon-card__hover,
+.moon-card:not(.has-hover-image):focus-within .moon-card__hover { opacity: 0 !important; }
+.moon-card.has-hover-image:hover .moon-card__hover,
+.moon-card.has-hover-image:focus-within .moon-card__hover { opacity: 1 !important; }
